@@ -80,11 +80,20 @@ html, body { height: 100%; overflow: hidden; }
 .lb.sel > span { background: var(--c); border-color: var(--c); }
 .lb.sel b, .lb.sel em { color: #0b0d13; }
 .focus .lb.key:not(.sel), .focus .lb.plain { visibility: hidden; }
-/* Moving text belongs in the sentence HUD, outside the 3D building geometry. */
+/* Hidden 3D anchors project the moving labels onto a separate, readable overlay. */
 .lb.tok { visibility: hidden; }
 .lb.tok > span { font: 600 18px/1.2 "JetBrains Mono", "Noto Sans SC", monospace; color: var(--fg); padding: 5px 10px; border-radius: 8px; }
 .lb.tok > span::after { display: none; }
 .lb.tok.out > span { color: var(--g); border-color: var(--g); }
+.belt-caption { position:absolute; z-index:4; pointer-events:none; transform:translateX(-50%); max-width:min(480px,calc(100% - 32px)); padding:9px 15px; border-radius:12px; background:#0b101a; border:1.5px solid #8fb0ff; box-shadow:0 5px 18px #0008; text-align:center; }
+.belt-caption[hidden] { display:none; }
+.belt-caption::before { content:""; position:absolute; left:50%; top:-19px; height:18px; border-left:1.5px solid #8fb0ff; }
+.belt-caption small { display:block; font:600 11px/1.4 "Noto Sans SC",sans-serif; color:#9baac3; margin-bottom:3px; }
+.belt-caption strong { display:block; font:700 clamp(14px,1.4vw,21px)/1.4 "Noto Sans SC",sans-serif; color:#eef0f6; overflow-wrap:anywhere; }
+.belt-caption.output { border-color:#3fe0a0; }
+.belt-caption.output strong { color:#3fe0a0; }
+.belt-caption.output::before { border-color:#3fe0a0; }
+
 .smoke i { position: absolute; left: -12px; bottom: 0; width: 24px; height: 24px; border-radius: 50%; background: rgba(214,220,238,.5); filter: blur(3px); opacity: 0; animation: puff 3.3s linear infinite; }
 @keyframes puff { 0% { transform: translateY(0) scale(.5); opacity: 0; } 15% { opacity: .55; } 100% { transform: translate(24px, -96px) scale(1.8); opacity: 0; } }
 
@@ -398,17 +407,18 @@ html, body { height: 100%; overflow: hidden; }
     </div>
   </div>
 
+  <div class="belt-caption" id="belt-caption" hidden><small></small><strong></strong></div>
   <div class="f3-card" id="card" aria-live="polite">
     <small id="card-n">共 15 站</small>
     <h3 id="card-t">大模型工厂</h3>
     <p class="line" id="card-l">按 → 开始参观第一站。</p>
-    <p class="macro-note" id="macro-note" hidden>极简示意：分块与输出为预设；前文计算可缓存。</p>
+    <p class="macro-note" id="macro-note" hidden>极简示意：分块、向量与输出为预设；每个词元的向量数值不同。</p>
     <button type="button" id="card-go" hidden>进入这一站 →</button>
   </div>
   <div class="sentence-loop" id="sentence-loop" hidden>
     <div class="sentence-top"><strong id="sentence-round">从 2 个词元开始</strong><span id="sentence-phase">输入文字，开始本轮生成</span><button type="button" id="one-token">只生成一个</button></div>
     <div class="sentence-words" id="sentence-words" aria-label="当前句子" aria-live="polite"></div>
-    <div class="sentence-foot"><span id="sentence-input">本轮输入：雨停之后</span><span>分块与输出为教学预设 · 前文计算可缓存</span></div>
+    <div class="sentence-foot"><span id="sentence-input">本轮输入：雨停之后</span><span>分块、向量与输出为示意 · 每个词元各有一排数字</span></div>
   </div>
   <div class="f3-ctl">
     <button type="button" class="play" id="play">▶ 开始生产</button>
@@ -684,6 +694,18 @@ html, body { height: 100%; overflow: hidden; }
   var outBox = box({ x: 0, y: 615, w: 30, d: 30, h: 30, z: 16, c: GREEN });
   var tokLb = label(0, 630, 66, '', 'tok');
   var outLb = label(0, 630, 66, '', 'tok out');
+  var beltCaption = document.getElementById('belt-caption'), captionAnchor = tokLb;
+  function positionBeltCaption() {
+    if (!beltCaption || !captionAnchor) return;
+    beltCaption.hidden = cur > 0 || layerOn || document.getElementById('factory').hidden;
+    if (beltCaption.hidden) return;
+    var a = captionAnchor.getBoundingClientRect(), scene = document.getElementById('factory').getBoundingClientRect();
+    var hud = document.getElementById('sentence-loop').getBoundingClientRect();
+    var half = beltCaption.offsetWidth / 2, height = beltCaption.offsetHeight;
+    var cx = Math.max(half + 16, Math.min(scene.width - half - 16, a.x - scene.x));
+    var cy = Math.max(150, Math.min(a.y - scene.y + 28, hud.top - scene.top - height - 16));
+    beltCaption.style.left = cx + 'px'; beltCaption.style.top = cy + 'px';
+  }
   var seedTokens = ['雨停', '之后'], generatedTokens = ['，', '天边', '出现', '一道', '彩虹', '。'];
   var rounds = generatedTokens.map(function (out, i) {
     var input = seedTokens.concat(generatedTokens.slice(0, i));
@@ -753,13 +775,20 @@ html, body { height: 100%; overflow: hidden; }
     outBox.style.left = (ox - 15) + 'px'; outBox.style.top = (oy - 15) + 'px'; outBox.style.transform = 'translateZ(' + oz + 'px)';
     outLb.style.left = ox + 'px'; outLb.style.top = oy + 'px'; outLb.style.setProperty('--z', (oz + 50) + 'px');
     if (outLb._t !== r.out) { outLb.firstChild.textContent = '“' + r.out + '”'; outLb._t = r.out; }
+    captionAnchor = shipped ? outLb : tokLb;
+    var captionTitle = shipped ? (onBelt ? '④ 出货：选出下一词元' : '接回句尾，进入下一轮') : ['输入文字', '① 切分成词元', '② 查表：初始向量', '③ 加工：上下文表示'][stageNo];
+    var captionText = shipped ? '新词元：“' + r.out + '”' : [r.raw, r.cut, r.n + ' 排数字，如 [0.2, −1.3, …]', r.n + ' 排数字，如 [0.8, 0.4, …]'][stageNo];
+    if (beltCaption.firstChild.textContent !== captionTitle) beltCaption.firstChild.textContent = captionTitle;
+    if (beltCaption.lastChild.textContent !== captionText) beltCaption.lastChild.textContent = captionText;
+    beltCaption.classList.toggle('output', shipped);
+    positionBeltCaption();
   }
 
   var clock = 0, playing = false, last = 0, stopAt = null, frame = 0, playBtn = document.getElementById('play');
   function tick(now) {
     if (!playing) return;
     var limit = stopAt === null ? TOTAL : stopAt;
-    clock = Math.min(limit, clock + Math.min(100, now - last)); last = now; render(clock);
+    clock = Math.min(limit, clock + Math.max(0, Math.min(100, now - last))); last = now; render(clock);
     if (clock >= limit) { stopAt = null; setPlay(false); return; }
     frame = requestAnimationFrame(tick);
   }
@@ -800,6 +829,7 @@ html, body { height: 100%; overflow: hidden; }
     var st = world.style;
     st.setProperty('--rx', cam.rx + 'deg'); st.setProperty('--rz', cam.rz + 'deg'); st.setProperty('--s', cam.s);
     st.setProperty('--tx', (750 - cam.fx) + 'px'); st.setProperty('--ty', (450 - cam.fy) + 'px');
+    positionBeltCaption();
   }
   function fit() { return Math.max(.35, Math.min(1.1, stage.clientWidth / 1980)); }
   function shot(i, zoom) {
