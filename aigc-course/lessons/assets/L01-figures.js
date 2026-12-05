@@ -875,50 +875,72 @@
     ]);
   };
 
-  /* 6 加工：同一词元的初始向量与上下文表示，区分训练与生成。所有分块和数值均为示意。 */
+  /* 6 加工：多层神经网络与立体旋转旋钮（每个位置输出上下文表示，不提前在此打分） */
   F[6] = function (w) {
-    var train = false, context = 0, step = 0;
-    var contexts = [['果篮', '里', '的', '苹果'], ['发布会', '上', '的', '苹果']];
-    var initial = [[.2,.5,-.4],[.3,-.2,.6],[.1,.8,-.3],[.4,-.2,.7]];
-    var f = put(w, '<div class="fig two"><div class="fpanel" style="display:flex;flex-direction:column;gap:10px">' +
-      '<div class="fbtns"><button type="button" class="fbtn ghost on" data-context="0">果篮里的苹果</button><button type="button" class="fbtn ghost" data-context="1">发布会上的苹果</button></div>' +
-      '<svg class="nn-svg" viewBox="0 0 820 290" role="img" aria-label="每个词元的初始向量加工为上下文表示"></svg>' +
-      '<p class="fnote" style="margin:0">极简示意：分块、数值和预测均为预设。每排只展示 3 个数。</p></div>' +
-      '<div class="fpanel fside" style="gap:12px">' +
-      '<div class="fbtns"><button type="button" class="fbtn ghost on" data-mode="generate">使用模型</button><button type="button" class="fbtn ghost" data-mode="train">训练模型</button></div>' +
-      '<div class="def-box nn-status"></div><div class="fout nn-note" style="font-size:17px;min-height:4.5em"></div>' +
-      '<button type="button" class="fbtn" data-a="next">下一步 →</button><p class="fnote nn-parameter"></p></div></div>');
-    function numbers(row) { return '[' + row.map(function(v) { return v.toFixed(1); }).join(', ') + ' …]'; }
-    function draw() {
-      var words = contexts[context], processed = step >= 1, updated = train && step === 3;
-      var h = '<text x="20" y="28" fill="#9097ad" font-size="17">词元</text><text x="138" y="28" fill="#8fb0ff" font-size="17">查表：初始向量</text><text x="516" y="28" fill="#3fe0a0" font-size="17">每个位置：上下文表示</text>';
-      words.forEach(function(word,i) {
-        var y = 74 + i * 48;
-        var v = initial[i].map(function(x,j) { return x + (context && i < 2 ? .1 : 0) + (updated ? .1 : 0); });
-        var out = v.map(function(x,j) { return x - (updated ? .1 : 0) + .2 * (i+1) * (j === 1 ? -1 : 1) + context * .3; });
-        h += '<rect x="8" y="' + (y-25) + '" width="800" height="40" rx="9" fill="' + (i===3 ? 'rgba(255,196,107,.12)' : 'rgba(255,255,255,.035)') + '"/>' +
-          '<text x="20" y="' + y + '" fill="#eef0f6" font-size="19">' + word + '</text>' +
-          '<text x="138" y="' + y + '" fill="#8fb0ff" font-size="18" class="mono">' + numbers(v) + '</text>' +
-          '<text x="420" y="' + y + '" fill="#9097ad" font-size="20">→</text>' +
-          '<text x="516" y="' + y + '" fill="' + (i===3 ? '#ffc46b' : '#3fe0a0') + '" font-size="18" class="mono">' + (processed ? numbers(out) : '等待加工') + '</text>';
-      });
-      h += '<text x="408" y="275" text-anchor="middle" fill="#ffc46b" font-size="17">' + (step>=2 ? (train ? (updated ? '初始向量表已更新；右侧保留本轮表示，下一轮重新计算' : '各位置预测下一词 → 对照训练文本里的答案') : '取最后位置的表示 → 预测下一词：' + (context ? '发布' : '很甜')) : '同一个“苹果”：初始向量相同，前文参与后续加工') + '</text>';
-      $(f,'.nn-svg').innerHTML = h;
-      var titles = ['① 查表取出初始向量','② 结合前文逐层加工','③ 预测下一词','④ 根据误差更新参数'];
-      var notes = ['词元编号像行号，帮助找到对应的一排数字。', '每个词元位置都有自己的表示；“苹果”的表示随前文而变。', train ? '用每个位置的预测对照已知下一词，计算误差。' : '选出新词元接到末尾，再继续预测下一个。', '词向量表和网络中参与训练的参数一起学习；随后再算新一轮。'];
-      $(f,'.nn-status').innerHTML = '<b>' + titles[step] + '</b>';
-      $(f,'.nn-note').textContent = notes[step];
-      $(f,'.nn-parameter').textContent = train ? (updated ? '训练：参数已更新（示意）' : '训练：前向计算时参数暂不变') : '生成：参数固定，表示随输入计算';
-      $(f,'[data-a="next"]').textContent = step === (train ? 3 : 2) ? '↺ 再看一遍' : '下一步 →';
-      [].forEach.call(f.querySelectorAll('[data-context]'),function(b){b.classList.toggle('on',+b.dataset.context===context);});
-      [].forEach.call(f.querySelectorAll('[data-mode]'),function(b){b.classList.toggle('on',(b.dataset.mode==='train')===train);});
+    var PRESETS = [
+      { label: '参数状态 A', short: '最后位置 → 出货', hint: '每个位置都有一排新数字。预测下一词时，取最后位置的表示交给出货车间。', vec: [0.85, 0.42, -0.65, 0.91, 0.30, -0.45, 0.78, -0.20, 0.62, 0.88], angles: [-42, 18, 65, -25, 40, 30, -55, 12, 74, -18, -60, 48, -10, 26, 52] },
+      { label: '参数状态 B', short: '最后位置 → 出货', hint: '模拟训练中参数改变：同样的输入，也会算出不同的表示。实际训练根据误差更新参数。', vec: [0.24, 0.88, 0.72, -0.35, 0.94, 0.51, -0.40, 0.66, 0.31, -0.58], angles: [35, -62, -15, 58, -40, -28, 44, 70, -12, 55, 18, -48, 64, -30, -14] },
+      { label: '参数状态 C', short: '最后位置 → 出货', hint: '这些数字只是示意。生成时不会一边写句子，一边拧动参数旋钮。', vec: [-0.62, 0.15, 0.93, -0.78, -0.25, 0.86, 0.71, -0.84, 0.44, 0.90], angles: [72, 24, -70, -12, 60, 48, -22, -58, 36, 15, -75, 10, 45, 68, -50] }
+    ];
+    var idx = 0;
+    var f = put(w, '<div class="fig two">' +
+      '<svg class="nn-svg" viewBox="0 0 820 330" role="img" aria-label="神经网络立体参数旋钮示意图"></svg>' +
+      '<div class="fpanel fside">' +
+      '<div class="def-box"><b>旋钮在干嘛？</b>网络用这些参数逐层加工，让<b>每个词元位置</b>得到上下文表示。<br><b>训练时调参数，生成时参数固定。</b></div>' +
+      '<p class="flabel" style="margin:2px 0 0">最后位置的上下文表示</p>' +
+      '<div class="fout mono nn-sc" style="font-size:15.5px;line-height:1.55;min-height:4.4em"></div>' +
+      '<div class="fbtns"><button type="button" class="fbtn" data-a="turn">🎛 模拟调整参数</button><button type="button" class="fbtn ghost" data-a="reset">复原</button></div></div></div>');
+
+    function dial(cx, cy, ang) {
+      var rad = (ang - 90) * Math.PI / 180;
+      var x2 = cx + Math.cos(rad) * 14, y2 = cy + Math.sin(rad) * 14;
+      return '<circle cx="' + cx + '" cy="' + cy + '" r="22" fill="none" stroke="rgba(255,196,107,.35)" stroke-width="2" stroke-dasharray="3 5"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="18" fill="#181d2b" stroke="#ffc46b" stroke-width="2"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="#ffc46b"/>' +
+        '<line x1="' + cx + '" y1="' + cy + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#ffc46b" stroke-width="3.2" stroke-linecap="round"/>';
     }
-    f.addEventListener('click',function(e){
-      var b=e.target.closest('button'); if(!b)return;
-      if(b.dataset.context!=null) context=+b.dataset.context;
-      else if(b.dataset.mode) {train=b.dataset.mode==='train';step=0;}
-      else if(b.dataset.a==='next') step=(step+1)%(train?4:3);
-      draw();
+    function vecCol(v) {
+      if (v >= 0.45) return '#ffc46b';
+      if (v >= 0) return '#3fe0a0';
+      return '#7fa6ff';
+    }
+    function draw() {
+      var p = PRESETS[idx], h = '<defs><marker id="f6a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#9097ad" stroke-width="1.8"/></marker></defs>' +
+        '<rect x="1" y="1" width="818" height="328" rx="18" fill="#12151f" stroke="rgba(255,255,255,.12)"/>';
+      // 左侧输入向量
+      h += '<text x="26" y="54" font-size="15" fill="#9097ad">词向量进入</text>' +
+        '<g class="mono" font-size="15" fill="#8fb0ff">' +
+        '<text x="26" y="122">雨停后 [0.2, −1.3…]</text><text x="26" y="170">天边　 [1.1,  0.4…]</text><text x="26" y="218">出现　 [−0.5, 0.9…]</text></g>' +
+        '<line x1="218" y1="165" x2="256" y2="165" stroke="#9097ad" stroke-width="3" marker-end="url(#f6a)"/>';
+      // 中间 3 层神经网络面板 + 15 个真实立体旋钮
+      h += '<rect x="264" y="34" width="356" height="258" rx="16" fill="#0c0f18" stroke="rgba(255,196,107,.45)" stroke-width="2"/>' +
+        '<text x="442" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="#ffc46b">多层神经网络 · 参数旋钮（' + p.label + '）</text>';
+      for (var r = 0; r < 3; r++) {
+        var cy = 104 + r * 72;
+        h += '<rect x="280" y="' + (cy - 28) + '" width="324" height="56" rx="10" fill="rgba(255,196,107,.06)" stroke="rgba(255,255,255,.08)"/>';
+        for (var c = 0; c < 5; c++) h += dial(314 + c * 64, cy, p.angles[r * 5 + c]);
+      }
+      h += '<text x="442" y="314" text-anchor="middle" font-size="14" fill="#9097ad">极简示意：每个位置都有输出；数值和分块均为教学预设</text>';
+      // 右侧纯高维目标向量输出卡片（不提前打分，避免与出货车间重复）
+      h += '<line x1="624" y1="165" x2="656" y2="165" stroke="#9097ad" stroke-width="3" marker-end="url(#f6a)"/>' +
+        '<rect x="662" y="46" width="144" height="234" rx="14" fill="#0c0f18" stroke="rgba(63,224,160,.45)" stroke-width="1.8"/>' +
+        '<text x="734" y="74" text-anchor="middle" font-size="15" font-weight="800" fill="#eef0f6">各位置的表示</text>' +
+        '<text x="734" y="96" text-anchor="middle" font-size="12" fill="#8fb0ff">每排仅画出部分数字</text>';
+      ['雨停后', '天边', '出现'].forEach(function(word, row) {
+        var y = 119 + row * 38;
+        h += '<text x="674" y="' + y + '" font-size="11" fill="' + (row === 2 ? '#ffc46b' : '#9097ad') + '">' + word + '</text>';
+        for (var b = 0; b < 7; b++) h += '<rect x="' + (718 + b * 11) + '" y="' + (y-12) + '" width="8" height="18" rx="2" fill="' + vecCol(p.vec[(b+row)%p.vec.length]) + '"/>';
+      });
+      var preview = '[' + p.vec.slice(0,3).map(function(v){return v.toFixed(2);}).join(', ') + ' …]';
+      h += '<text x="734" y="242" text-anchor="middle" font-size="12" fill="#ffc46b">取最后位置</text>' +
+        '<text x="734" y="264" text-anchor="middle" font-size="12" fill="#3fe0a0">送往 ④ 出货车间 →</text>';
+      $(f, '.nn-svg').innerHTML = h;
+      $(f, '.nn-sc').innerHTML = '<b style="color:var(--warm)">' + preview + '</b><br><span style="font-size:13.5px;color:var(--fg);font-family:var(--sans)">' + p.hint + '</span>';
+    }
+    f.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'turn') { idx = (idx + 1) % PRESETS.length; draw(); }
+      else if (b.dataset.a === 'reset') { idx = 0; draw(); }
     });
     draw();
   };

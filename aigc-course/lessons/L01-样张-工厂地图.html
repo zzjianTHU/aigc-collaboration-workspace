@@ -68,7 +68,7 @@ html, body { height: 100%; overflow: hidden; }
 .lb { transition: opacity .4s; }
 .lb > span { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); white-space: nowrap; text-align: center;
   font-family: "Noto Sans SC", "PingFang SC", sans-serif; padding: 7px 14px 8px; border-radius: 12px;
-  background: rgba(8,9,14,.86); border: 1.5px solid rgba(255,255,255,.22); --c: var(--fg); transition: background .3s, border-color .3s; }
+  background: #08090e; border: 1.5px solid rgba(255,255,255,.22); --c: var(--fg); transition: background .3s, border-color .3s; }
 .lb.key > span { pointer-events: auto; cursor: pointer; }
 .lb > span::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 16px; margin-left: -1px; background: var(--c); opacity: .6; }
 .lb b { display: block; font-size: 25px; font-weight: 900; color: var(--c); line-height: 1.25; }
@@ -79,7 +79,9 @@ html, body { height: 100%; overflow: hidden; }
 .lb.violet > span { --c: #c3b0ff; border-color: rgba(168,140,255,.6); }
 .lb.sel > span { background: var(--c); border-color: var(--c); }
 .lb.sel b, .lb.sel em { color: #0b0d13; }
-.focus .lb.key:not(.sel), .focus .lb.plain { opacity: .28; }
+.focus .lb.key:not(.sel), .focus .lb.plain { visibility: hidden; }
+/* Moving text belongs in the sentence HUD, outside the 3D building geometry. */
+.lb.tok { visibility: hidden; }
 .lb.tok > span { font: 600 18px/1.2 "JetBrains Mono", "Noto Sans SC", monospace; color: var(--fg); padding: 5px 10px; border-radius: 8px; }
 .lb.tok > span::after { display: none; }
 .lb.tok.out > span { color: var(--g); border-color: var(--g); }
@@ -251,7 +253,8 @@ html, body { height: 100%; overflow: hidden; }
         </div></div>
       </div>
       <div class="pos-one"><span>本课定位</span>先看懂 AI 的底层逻辑，再学会用影像讲故事。</div>
-      <nav class="chnav"><button data-open="0">← 封面</button><button class="go" data-open="2">进入第 01 课 →</button></nav>
+      <nav class="chnav"><button data-open="0">← 封面</button><button id="survey-send">下发课前问卷 · 8 题</button><button id="survey-results">问卷结果</button><button class="go" data-open="2">进入第 01 课 →</button></nav>
+      <p id="survey-status" role="status" style="text-align:center;font-size:12px;color:var(--muted);margin:8px 0 0">3—5 分钟 · 通过课堂互动发送到学生端</p>
     </div>
   </section>
 
@@ -366,7 +369,22 @@ html, body { height: 100%; overflow: hidden; }
 
 <script src="assets/L01-tokenizer.js?v=5.1"></script>
 <script src="assets/L01-sfx.js?v=5.1"></script>
-<script src="assets/L01-figures.js?v=5.3"></script>
+<script src="assets/dsh-bridge.js?v=survey1"></script>
+<script src="assets/L01-figures.js?v=5.4"></script>
+<script>
+(function(){
+  var send=document.getElementById('survey-send'), results=document.getElementById('survey-results'), status=document.getElementById('survey-status');
+  send.onclick=async function(){
+    var b=window.DSH_BRIDGE;
+    if(!b||!b.isOnline()||b.isClosed()||b.role()==='student'){status.textContent='请从教师端连接正在进行的课堂后下发。';return;}
+    send.disabled=true;status.textContent='正在下发…';
+    try{await b.loadManifest('L01');await b.launchTask('T0_SURVEY');status.textContent='已下发，学生可在 DSH 课堂侧栏填写。';}
+    catch(e){status.textContent=e.message||'下发失败，请重试。';}
+    finally{send.disabled=false;}
+  };
+  results.onclick=async function(){var b=window.DSH_BRIDGE;if(b){await b.loadManifest('L01');b.openBoard('T0_SURVEY');}};
+})();
+</script>
 <script src="assets/L01-math.js?v=5.1"></script>
 <script>
 (function () {
@@ -632,7 +650,7 @@ html, body { height: 100%; overflow: hidden; }
     toks.forEach(function (el, i) {
       var show = !shipped && i < r.n; el.style.display = show ? '' : 'none'; if (!show) return;
       el.style.left = (x + (i - (r.n - 1) / 2) * gap - 15) + 'px';
-      el.style.opacity = stageNo === 3 && i < r.n - 1 ? '.42' : '1';
+      el.style.opacity = '1'; // Preserve 3D depth; parent opacity flattens cube faces.
       if (el._s !== stageNo) { paint(el, stageNo === 3 && i < r.n - 1 ? [143, 176, 255] : col); el._s = stageNo; }
     });
     tokLb.style.display = shipped ? 'none' : ''; tokLb.style.left = x + 'px';
