@@ -757,7 +757,7 @@
             '<p class="fnote l-desc"></p>' +
             '<div class="fbtns"><button type="button" class="fbtn" data-a="toggle">▶ 模拟预训练：看词自动聚堆</button>' +
             '<button type="button" class="fbtn ghost" data-subnext="2">几千维长什么样？→</button></div>' +
-            '<p class="fnote">相似用法可能形成相近表示。图中聚堆位置是预设动画，用来说明训练会改动词向量。</p>' +
+            '<p class="fnote">上图位置为预设。<a href="https://projector.tensorflow.org/" target="_blank" rel="noopener noreferrer" style="color:#8fb0ff;text-underline-offset:3px">打开真实词向量图 ↗</a><br>Word2Vec 示例：200 维投影到三维；不是上下文变化。</p>' +
             '</div></div>');
           var X0 = 60, XW = 640, Y0 = 278, YH = 216;
           function px(v) { return X0 + (v / 10) * XW; }

@@ -95,6 +95,22 @@ html, body { height: 100%; overflow: hidden; }
 .f3-card .line { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.48; color: var(--fg); }
 .f3-card .macro-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .f3-card button { margin-top: 13px; font: 700 14px/1 "Noto Sans SC", sans-serif; color: #0b0d13; background: var(--warm); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+@media(min-width:1000px) { .factory3d.overview .f3-world { top:calc((100% - 180px)/2); } }
+.sentence-loop { position:absolute; left:44px; right:44px; bottom:80px; z-index:6; padding:14px 20px; border:1px solid rgba(63,224,160,.25); border-radius:16px; background:rgba(12,17,25,.96); box-shadow:0 10px 32px #0004; }
+.sentence-loop[hidden], .f3-card[hidden] { display:none; }
+.sentence-top { display:flex; align-items:center; gap:14px; margin-bottom:9px; }
+.sentence-top strong { color:var(--g); font-size:13px; white-space:nowrap; }
+.sentence-top span { color:var(--muted); font-size:13px; flex:1; }
+.sentence-top button { background:transparent; color:var(--fg); border:1px solid #ffffff30; border-radius:8px; padding:6px 10px; cursor:pointer; white-space:nowrap; }
+.sentence-top button:disabled { opacity:.4; cursor:default; }
+.sentence-words { display:flex; align-items:center; flex-wrap:wrap; gap:7px; min-height:38px; }
+.sentence-token { padding:5px 11px; border:1px solid #ffffff20; border-radius:8px; font-size:22px; font-weight:700; line-height:1.25; background:#ffffff08; }
+.sentence-token.seed { color:#aac3ff; }
+.sentence-token.fresh { color:#061b13; background:var(--g); border-color:var(--g); animation:token-arrive .35s ease-out; }
+.sentence-foot { display:flex; justify-content:space-between; gap:16px; margin-top:8px; color:var(--muted); font-size:11px; line-height:1.5; }
+@keyframes token-arrive { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .sentence-token.fresh { animation:none; } }
+@media(max-width:800px) { .sentence-loop { left:24px; right:24px; } .sentence-top { gap:8px; } .sentence-token { font-size:18px; padding:4px 8px; } .sentence-foot { flex-wrap:wrap; gap:0; } }
 .f3-ctl { position: absolute; right: 44px; bottom: 26px; z-index: 6; display: flex; gap: 8px; align-items: center; }
 .f3-ctl button { font: 600 14px/1 "Noto Sans SC", sans-serif; color: var(--fg); background: rgba(16,19,29,.92);
   border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 10px 15px; cursor: pointer; }
@@ -318,6 +334,11 @@ html, body { height: 100%; overflow: hidden; }
     <p class="macro-note" id="macro-note" hidden>极简示意：分块与输出为预设；前文计算可缓存。</p>
     <button type="button" id="card-go" hidden>进入这一站 →</button>
   </div>
+  <div class="sentence-loop" id="sentence-loop" hidden>
+    <div class="sentence-top"><strong id="sentence-round">从 2 个词元开始</strong><span id="sentence-phase">输入文字，开始本轮生成</span><button type="button" id="one-token">只生成一个</button></div>
+    <div class="sentence-words" id="sentence-words" aria-label="当前句子" aria-live="polite"></div>
+    <div class="sentence-foot"><span id="sentence-input">本轮输入：雨停之后</span><span>分块与输出为教学预设 · 前文计算可缓存</span></div>
+  </div>
   <div class="f3-ctl">
     <button type="button" class="play" id="play">▶ 开始生产</button>
     <button type="button" id="reset" title="回到开头">↺</button>
@@ -345,7 +366,7 @@ html, body { height: 100%; overflow: hidden; }
 
 <script src="assets/L01-tokenizer.js?v=5.1"></script>
 <script src="assets/L01-sfx.js?v=5.1"></script>
-<script src="assets/L01-figures.js?v=5.1"></script>
+<script src="assets/L01-figures.js?v=5.2"></script>
 <script src="assets/L01-math.js?v=5.1"></script>
 <script>
 (function () {
@@ -556,24 +577,46 @@ html, body { height: 100%; overflow: hidden; }
   tree(60, 400, 1); tree(118, 414, 0); tree(520, 404, 1); tree(1404, 796, 1); tree(1350, 820, 0); tree(1420, 262, 0);
 
   /* ---------- 传送带动画 ---------- */
-  var toks = [0, 1, 2, 3].map(function () { return box({ x: 0, y: 615, w: 30, d: 30, h: 30, z: 16, c: PALE }); });
+  var toks = [0, 1, 2, 3, 4, 5, 6, 7].map(function () { return box({ x: 0, y: 615, w: 30, d: 30, h: 30, z: 16, c: PALE }); });
   var outBox = box({ x: 0, y: 615, w: 30, d: 30, h: 30, z: 16, c: GREEN });
   var tokLb = label(0, 630, 66, '', 'tok');
   var outLb = label(0, 630, 66, '', 'tok out');
-  var rounds = [
-    { n: 3, raw: '雨停后，天边出现', cut: '雨停后 | 天边 | 出现', out: '彩虹' },
-    { n: 4, raw: '雨停后，天边出现彩虹', cut: '雨停后 | 天边 | 出现 | 彩虹', out: '，' }
-  ];
-  var BELT = 10000, BACK = 5000, CYCLE = BELT + BACK;
+  var seedTokens = ['雨停', '之后'], generatedTokens = ['，', '天边', '出现', '一道', '彩虹', '。'];
+  var rounds = generatedTokens.map(function (out, i) {
+    var input = seedTokens.concat(generatedTokens.slice(0, i));
+    return { n: input.length, raw: input.join(''), cut: input.join(' | '), out: out };
+  });
+  var BELT = 6500, BACK = 2500, CYCLE = BELT + BACK, TOTAL = CYCLE * rounds.length;
+  var sentenceWords = document.getElementById('sentence-words'), displayedCount = -1;
+  function updateSentence(round, shipped, done) {
+    var count = round + (shipped ? 1 : 0);
+    if (count !== displayedCount) {
+      var words = seedTokens.concat(generatedTokens.slice(0, count));
+      sentenceWords.replaceChildren();
+      words.forEach(function (word, i) {
+        var chip = document.createElement('span');
+        chip.className = 'sentence-token' + (i < seedTokens.length ? ' seed' : i === words.length - 1 ? ' fresh' : '');
+        chip.textContent = word; sentenceWords.appendChild(chip);
+      });
+      displayedCount = count;
+    }
+    var roundText = done ? '已接上 6 个新词元' : '第 ' + (round + 1) + ' 轮 · ' + (seedTokens.length + count) + ' 个词元';
+    if (document.getElementById('sentence-round').textContent !== roundText) document.getElementById('sentence-round').textContent = roundText;
+    var inputText = '本轮输入：' + rounds[round].raw;
+    if (document.getElementById('sentence-input').textContent !== inputText) document.getElementById('sentence-input').textContent = inputText;
+    document.getElementById('one-token').disabled = done;
+  }
   var prevStage = -1, prevShipped = false;
   var macroLine = '输入文字，开始本轮生成';
   var macroSteps = ['输入文字，开始本轮生成', '① 切分成词元，查到对应编号', '② 每个词元查出一排初始向量', '③ 每个位置结合前文，得到新表示'];
   function updateMacroLine(text) {
     macroLine = text;
+    if (document.getElementById('sentence-phase').textContent !== text) document.getElementById('sentence-phase').textContent = text;
     if (cur === 0 && document.getElementById('card-l').textContent !== text) document.getElementById('card-l').textContent = text;
   }
   function render(now) {
-    var r = rounds[Math.floor(now / CYCLE) % rounds.length], t = now % CYCLE, onBelt = t < BELT;
+    var done = now >= TOTAL, round = Math.min(rounds.length - 1, Math.floor(now / CYCLE));
+    var r = rounds[round], t = done ? CYCLE - 1 : now % CYCLE, onBelt = t < BELT;
     var x = onBelt ? 185 + (t / BELT) * 1045 : 0;
     var stageNo = x < 265 ? 0 : x < 485 ? 1 : x < 740 ? 2 : 3;
     var shipped = !onBelt || x >= 995, gap = stageNo === 0 ? 30 : 40;
@@ -583,7 +626,8 @@ html, body { height: 100%; overflow: hidden; }
     }
     prevStage = onBelt && !shipped ? stageNo : -1;
     prevShipped = shipped;
-    updateMacroLine(!onBelt ? '新词元接到末尾，继续下一轮' : shipped ? '④ 用句尾表示算概率，选出下一词元' : stageNo === 3 && x > 850 ? '取金色末尾块的表示，送去预测' : macroSteps[stageNo]);
+    updateSentence(round, shipped, done);
+    updateMacroLine(done ? '句子已完成 · 可以重播观察' : !onBelt ? '新词元接到末尾，继续下一轮' : shipped ? '④ 用句尾表示算概率，选出下一词元' : stageNo === 3 && x > 850 ? '取金色末尾块的表示，送去预测' : macroSteps[stageNo]);
     var col = stageNo < 2 ? PALE : stageNo === 2 ? [143, 176, 255] : WARM;
     toks.forEach(function (el, i) {
       var show = !shipped && i < r.n; el.style.display = show ? '' : 'none'; if (!show) return;
@@ -608,17 +652,28 @@ html, body { height: 100%; overflow: hidden; }
     if (outLb._t !== r.out) { outLb.firstChild.textContent = '“' + r.out + '”'; outLb._t = r.out; }
   }
 
-  var clock = 0, playing = false, last = 0, playBtn = document.getElementById('play');
-  function tick(now) { if (!playing) return; clock += Math.min(100, now - last); last = now; render(clock); requestAnimationFrame(tick); }
+  var clock = 0, playing = false, last = 0, stopAt = null, frame = 0, playBtn = document.getElementById('play');
+  function tick(now) {
+    if (!playing) return;
+    var limit = stopAt === null ? TOTAL : stopAt;
+    clock = Math.min(limit, clock + Math.min(100, now - last)); last = now; render(clock);
+    if (clock >= limit) { stopAt = null; setPlay(false); return; }
+    frame = requestAnimationFrame(tick);
+  }
   function setPlay(on, fromGesture) {
     var starting = on && !playing;
-    playing = on; playBtn.textContent = on ? '⏸ 暂停' : (clock ? '▶ 继续' : '▶ 开始生产');
+    if (starting && clock >= TOTAL) { clock = 0; render(0); }
+    playing = on; playBtn.textContent = on ? '⏸ 暂停' : clock >= TOTAL ? '↻ 重播生成' : (clock ? '▶ 继续' : '▶ 开始生产');
     belt.classList.toggle('run', on);
     if (starting && fromGesture && window.L01SFX) window.L01SFX.beltStart();
-    if (on) { last = performance.now(); requestAnimationFrame(tick); }
+    if (starting) { last = performance.now(); frame = requestAnimationFrame(tick); }
+    if (!on) cancelAnimationFrame(frame);
   }
-  playBtn.addEventListener('click', function () { setPlay(!playing, true); });
-  document.getElementById('reset').addEventListener('click', function () { clock = 0; prevStage = -1; prevShipped = false; render(0); setPlay(false); });
+  playBtn.addEventListener('click', function () { if (cur > 0) select(0); stopAt = null; setPlay(!playing, true); });
+  document.getElementById('one-token').addEventListener('click', function () {
+    stopAt = Math.min(TOTAL, (Math.floor(clock / CYCLE) + 1) * CYCLE); setPlay(true, true);
+  });
+  document.getElementById('reset').addEventListener('click', function () { setPlay(false); clock = 0; stopAt = null; prevStage = -1; prevShipped = false; render(0); setPlay(false); });
   render(0); if (reduced) floor.pauseAnimations();
   setPlay(/[?&]auto=1/.test(location.search) && !reduced, false);
 
@@ -646,7 +701,7 @@ html, body { height: 100%; overflow: hidden; }
   function fit() { return Math.max(.35, Math.min(1.1, stage.clientWidth / 1980)); }
   function shot(i, zoom) {
     var s = STOPS[i], k = s && s.keys[0];
-    if (!k) return { rx: 56, rz: -14, s: fit(), fx: 750, fy: 450 };
+    if (!k) return { rx: 56, rz: -14, s: stage.clientWidth >= 1000 ? Math.min(fit(), Math.max(.35, (stage.clientHeight - 300) / 950)) : fit(), fx: 750, fy: 450 };
     var b = B[k], back = b.lb[1] < 400;
     return { rx: 54, rz: back ? -18 : -10, s: fit() * (zoom || 1.6), fx: b.lb[0] - (back ? 40 : 70), fy: b.lb[1] + (back ? 10 : -10) };
   }
@@ -714,6 +769,9 @@ html, body { height: 100%; overflow: hidden; }
   function select(i) {
     if (i < 0 || i >= STOPS.length) i = -1;
     cur = i;
+    document.getElementById('factory').classList.toggle('overview', i <= 0);
+    document.getElementById('sentence-loop').hidden = i > 0;
+    document.getElementById('card').hidden = i <= 0;
     var s = STOPS[i], keys = s ? s.keys : [];
     world.querySelectorAll('.sel').forEach(function (e) { e.classList.remove('sel'); });
     keys.forEach(function (k) { world.querySelectorAll('[data-key="' + k + '"]').forEach(function (e) { e.classList.add('sel'); }); });
