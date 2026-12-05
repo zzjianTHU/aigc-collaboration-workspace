@@ -204,8 +204,10 @@
         handleMessage(d);
       };
       ws.onclose = function () {
+        if (S.ws !== ws) return;
         S.online = false;
         S.ws = null;
+        emit('offline', {});
         if (!settled) { settled = true; resolve(false); }
         if (!S.closed) setTimeout(connect, Math.min(8000, 1500 + Math.random() * 1500));
         renderDock();
@@ -234,6 +236,7 @@
         S.online = true;
         S.lesson = d.lesson || S.lesson;
         S.courseSessionId = d.course_session_id || S.courseSessionId;
+        S.active = {}; S.tasks = {};
         (d.active_tasks || []).forEach(function (t) {
           S.active[t.task_id] = { config: t.config || {}, locked: !!t.locked };
           S.tasks[t.task_id] = S.active[t.task_id];
@@ -289,6 +292,7 @@
         emit('ack', d);
         break;
       case 'error':
+        if(d.error==='auth_or_room_invalid'){S.closed=true;S.online=false;try{S.ws.close();}catch(e){}}
         emit('error', d);
         break;
       default:
@@ -529,7 +533,7 @@
       S.curBoard = taskId;
       var noBoard = !!cfg.noBoard;
       delete cfg.noBoard;
-      var requireAck = !!cfg.requireAck; delete cfg.requireAck;
+      var requireAck = true; delete cfg.requireAck;
       if (cfg.form || requireAck) {
         if (!S.online || S.closed) return Promise.reject(new Error('请先连接正在进行的课堂'));
         var mid=rid('p');
@@ -566,6 +570,8 @@
 
     /** 学生：带 ack 的提交（需要确认结果时用） */
     submitAck: function (taskId, payload, timeoutMs) {
+      if(!S.online||S.closed)return Promise.resolve({ok:false,error:'课堂未连接或已结束'});
+      if(S.tasks[taskId]&&S.tasks[taskId].locked)return Promise.resolve({ok:false,error:'老师已结束收集'});
       var p = payload || {};
       var mid = rid('s');
       return new Promise(function (resolve) {
@@ -586,11 +592,25 @@
 
     /** 教师：锁定 / 解锁互动点 */
     lock: function (taskId, locked) {
-      send({ type: locked ? 'teacher:lock_task' : 'teacher:unlock_task', mid: rid('l'), task_id: taskId });
+      return this.commandAck({type:locked?'teacher:lock_task':'teacher:unlock_task',task_id:taskId});
     },
     lockTask: function (locked) {
       var tid = S.curBoard || Object.keys(S.tasks).pop();
-      if (tid) this.lock(tid, locked !== false);
+      if (tid) return this.lock(tid, locked !== false);
+      return Promise.reject(new Error('还没有下发任务'));
+    },
+    commandAck: function (obj) {
+      if(!S.online||S.closed||S.role==='student')return Promise.reject(new Error('请先连接正在进行的教师课堂'));
+      obj.mid=rid('c');
+      return new Promise(function(resolve,reject){
+        var timer=setTimeout(function(){off('ack',handler);reject(new Error('确认超时，请检查课堂状态后重试'));},6000);
+        function handler(d){if(d.mid!==obj.mid)return;clearTimeout(timer);off('ack',handler);if(d.ok)resolve(d);else reject(new Error(d.error||'操作失败'));}
+        on('ack',handler);send(obj);
+      });
+    },
+    endSession: function () {
+      if(!S.courseSessionId||!S.online||S.role==='student')return Promise.reject(new Error('未连接教师课堂'));
+      return api('/api/teacher/sessions/'+S.courseSessionId+'/close',{},S.token).then(function(r){if(!r.ok)throw new Error(r.error||'结课失败');return r;});
     },
 
     /** 教师：快捷消息（全班） */

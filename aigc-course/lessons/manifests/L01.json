@@ -15,8 +15,9 @@
     },
     {
       "stage": 2,
-      "name": "全班词语接龙",
+      "name": "开场投票与词语接龙",
       "task_ids": [
+        "T1_GUESS",
         "T1_RELAY"
       ]
     },
@@ -392,6 +393,27 @@
       "allow_resubmit": false,
       "auto_lock_prev": true,
       "board": "wall"
+    },
+    {
+      "task_id": "T1_GUESS",
+      "title": "开场猜想：AI 是怎么写出下一个字的？",
+      "desc": "先凭直觉选一个你最认可的猜想，稍后一起验证！",
+      "kind": "choice",
+      "stage": 2,
+      "options": [
+        [
+          "A",
+          "在庞大的题库里检索"
+        ],
+        [
+          "B",
+          "像人类一样先理解再表达"
+        ],
+        [
+          "C",
+          "根据前文预测下一个词的概率"
+        ]
+      ]
     },
     {
       "task_id": "T1_RELAY",

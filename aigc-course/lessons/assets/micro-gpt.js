@@ -462,8 +462,8 @@
     };
   };
 
-  /* 完整生成一条序列（直到 <EOS> 或 maxLen） */
-  MicroGPT.prototype.generate = function (promptToks, maxLen, temp, topK) {
+  /* 完整生成一条序列（支持超过 blockSize 的滑动窗口长生成，以及可选 minLen） */
+  MicroGPT.prototype.generate = function (promptToks, maxLen, temp, topK, minLen) {
     var ids = [0]; // <BOS>
     if (promptToks && promptToks.length) {
       for (var i = 0; i < promptToks.length; i++) {
@@ -472,17 +472,31 @@
       }
     }
     var trace = [];
-    var limit = Math.min(maxLen || this.T, this.T);
+    var limit = maxLen || this.T;
+    var minTarget = minLen || 0;
     for (var step = 0; step < limit; step++) {
       var res = this.predictNext(ids, temp, topK);
       trace.push(res);
-      if (res.pick.id === 1) break; // <EOS>
-      ids.push(res.pick.id);
-      if (ids.length >= this.T) break;
+      var nextId = res.pick.id;
+      if (nextId === 1) {
+        if (step < minTarget && res.top5 && res.top5.length) {
+          var alt = null;
+          for (var k = 0; k < res.top5.length; k++) {
+            if (res.top5[k].id !== 1 && res.top5[k].id !== 0) { alt = res.top5[k].id; break; }
+          }
+          if (alt != null) nextId = alt;
+          else break;
+        } else {
+          break; // <EOS>
+        }
+      }
+      ids.push(nextId);
+      if (!minTarget && maxLen <= this.T && ids.length >= this.T) break;
     }
     var outToks = [];
     for (var j = 1; j < ids.length; j++) outToks.push(this.vocab[ids[j]]);
-    var finalFwd = this.forward(ids, null);
+    var fwdIds = ids.length > this.T ? ids.slice(-this.T) : ids;
+    var finalFwd = this.forward(fwdIds, null);
     return {
       tokens: outToks,
       ids: ids,

@@ -23,47 +23,56 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: radial-gradient(1200px 600px at 15% -10%, rgba(127,166,255,.11), transparent 60%), radial-gradient(900px 500px at 88% 0%, rgba(255,196,107,.09), transparent 55%), var(--bg); color: var(--fg); font-family: var(--sans); min-height: 100vh; }
 
-  .shell { max-width: 1400px; margin: 0 auto; padding: 16px 20px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .shell { max-width: 1380px; margin: 0 auto; padding: 14px 20px 24px; display: flex; flex-direction: column; gap: 12px; }
 
   /* 顶部栏 */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand-badge { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #ffc46b, #ff8f3f); color: #0a0c12; display: grid; place-items: center; font-weight: 900; font-size: 18px; box-shadow: 0 6px 20px rgba(255,196,107,.25); }
-  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: .01em; }
-  .brand small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
-  .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .pill { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: rgba(63,224,160,.12); color: var(--g); border: 1px solid rgba(63,224,160,.3); }
-  .back-link { text-decoration: none; font-size: 13px; font-weight: 700; color: var(--fg); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); transition: .2s; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-badge { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #ffc46b, #ff8f3f); color: #0a0c12; display: grid; place-items: center; font-weight: 900; font-size: 16px; box-shadow: 0 4px 14px rgba(255,196,107,.24); }
+  .brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: .01em; }
+  .brand small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill { font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(63,224,160,.1); color: var(--g); border: 1px solid rgba(63,224,160,.28); }
+  .back-link { text-decoration: none; font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.03); transition: .2s; }
   .back-link:hover { border-color: var(--warm); color: var(--warm); }
 
-  /* 4 大高惊艳实验室切换条 */
-  .lab-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  .lab-card { text-align: left; padding: 11px 14px; border-radius: 14px; background: var(--panel); border: 1.5px solid var(--line); color: var(--fg); cursor: pointer; transition: all .2s; display: flex; flex-direction: column; gap: 4px; }
-  .lab-card:hover { border-color: rgba(255,196,107,.5); transform: translateY(-1px); }
-  .lab-card.on { background: linear-gradient(135deg, rgba(255,196,107,.15), rgba(19,23,36,.95)); border-color: var(--warm); box-shadow: 0 8px 24px rgba(255,196,107,.1); }
-  .lab-card b { font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .lab-card .tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--warm); font-weight: 700; }
-  .lab-card span { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  /* 4 大主题紧凑切换条 */
+  .lab-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .lab-card { text-align: left; padding: 9px 13px; border-radius: 12px; background: var(--panel); border: 1.5px solid var(--line); color: var(--fg); cursor: pointer; transition: all .18s; display: flex; flex-direction: column; gap: 2px; }
+  .lab-card:hover { border-color: rgba(255,196,107,.45); transform: translateY(-1px); }
+  .lab-card.on { background: linear-gradient(135deg, rgba(255,196,107,.14), rgba(19,23,36,.96)); border-color: var(--warm); box-shadow: 0 6px 18px rgba(255,196,107,.1); }
+  .lab-card b { font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .lab-card .tag { font-size: 10.5px; padding: 2px 6px; border-radius: 999px; background: rgba(255,255,255,.07); color: var(--warm); font-weight: 700; }
+  .lab-card span { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
 
   /* 主三栏工作台 */
-  .grid { display: grid; grid-template-columns: 310px minmax(0, 1.35fr) 355px; gap: 14px; align-items: start; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 15px 16px; display: flex; flex-direction: column; gap: 11px; }
+  .grid { display: grid; grid-template-columns: 300px minmax(0, 1.35fr) 340px; gap: 12px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 15px; display: flex; flex-direction: column; gap: 10px; }
   .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .lbl { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; margin: 0; }
+  .lbl { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--muted); margin: 0; }
 
   /* 按钮与输入 */
-  .btn { font: 700 13.5px/1 var(--sans); padding: 9px 14px; border-radius: 999px; border: 1px solid var(--warm); background: var(--warm); color: #0a0c12; cursor: pointer; transition: .18s; white-space: nowrap; }
+  .btn { font: 700 13px/1 var(--sans); padding: 8px 13px; border-radius: 999px; border: 1px solid var(--warm); background: var(--warm); color: #0a0c12; cursor: pointer; transition: .18s; white-space: nowrap; }
   .btn:hover:not(:disabled) { filter: brightness(1.08); }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
-  .btn.ghost { background: none; color: var(--fg); border-color: rgba(255,255,255,.2); }
+  .btn.ghost { background: rgba(255,255,255,.03); color: var(--fg); border-color: rgba(255,255,255,.16); }
   .btn.ghost:hover:not(:disabled) { border-color: var(--warm); color: var(--warm); }
   .btn.ghost.on { border-color: var(--warm); color: var(--warm); background: rgba(255,196,107,.12); }
-  .btn.green { background: rgba(63,224,160,.16); color: var(--g); border-color: rgba(63,224,160,.5); }
+  .btn.green { background: rgba(63,224,160,.14); color: var(--g); border-color: rgba(63,224,160,.45); }
   .btn.green:hover:not(:disabled) { background: var(--g); color: #05140e; }
-  .btn.sm { padding: 6px 11px; font-size: 12px; }
-  .btns { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .btn.sm { padding: 5px 10px; font-size: 11.5px; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
-  textarea.data-ta { width: 100%; height: 158px; resize: vertical; background: #090b11; border: 1.5px solid rgba(255,255,255,.14); border-radius: 12px; padding: 10px 12px; color: var(--fg); font: 500 13px/1.6 var(--mono), var(--sans); }
+  details.adv-cfg { background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.09); border-radius: 12px; padding: 8px 11px; }
+  details.adv-cfg summary { cursor: pointer; font: 700 12px/1.3 var(--sans); color: var(--muted); list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none; }
+  details.adv-cfg summary::-webkit-details-marker { display: none; }
+  details.adv-cfg summary::after { content: "▾"; font-size: 12px; opacity: .7; transition: transform .2s; }
+  details.adv-cfg[open] summary::after { transform: rotate(180deg); }
+  details.adv-cfg .adv-body { margin-top: 9px; display: flex; flex-direction: column; gap: 8px; }
+
+  .pub-card { padding: 12px 13px; border-radius: 13px; border: 1px solid rgba(255,196,107,.3); background: linear-gradient(135deg, rgba(255,196,107,.08), rgba(15,19,30,.9)); display: flex; flex-direction: column; gap: 8px; }
+
+  textarea.data-ta { width: 100%; height: 142px; resize: vertical; background: #090b11; border: 1.5px solid rgba(255,255,255,.14); border-radius: 11px; padding: 9px 11px; color: var(--fg); font: 500 13px/1.55 var(--mono), var(--sans); }
   textarea.data-ta:focus, input.inp:focus { outline: none; border-color: var(--warm); }
   input.inp { width: 100%; background: #090b11; border: 1.5px solid rgba(255,255,255,.15); border-radius: 10px; padding: 8px 11px; color: var(--fg); font: 600 14px/1.3 var(--sans); }
   input[type=range] { width: 100%; accent-color: var(--warm); cursor: pointer; }
@@ -73,7 +82,9 @@
   .stat-box small { display: block; font-size: 11px; color: var(--muted); }
   .stat-box b { font: 800 15px/1.2 var(--mono); color: var(--fg); }
 
-  .cfg-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); }
+  [hidden] { display: none !important; }
+  .cfg-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .cfg-row > span { white-space: nowrap; }
   .cfg-row b { color: var(--warm); font-family: var(--mono); }
 
   .big-loss { display: flex; align-items: baseline; justify-content: space-between; background: linear-gradient(135deg, rgba(255,196,107,.1), rgba(15,18,28,.8)); border: 1px solid rgba(255,196,107,.3); border-radius: 14px; padding: 10px 14px; }
@@ -154,118 +165,119 @@
     <div class="brand">
       <div class="brand-badge">G</div>
       <div>
-        <h1>真实微型 Transformer 训练工坊</h1>
-        <small>未来导演计划 · 每位同学的电脑都能从 0 训练一颗真正的 GPT（嵌入 + 多头自注意力 + 反向传播 + AdamW）</small>
+        <h1>迷你模型训练工坊</h1>
+        <small>选语料 → 点训练 → 试写 → 提交到班级展厅</small>
       </div>
     </div>
     <div class="top-right">
-      <span class="pill" id="arch-pill">真实因果 Transformer · 零安装本地运行</span>
-      <a class="back-link" href="L01-%E6%A0%B7%E5%BC%A0-%E5%B7%A5%E5%8E%82%E5%9C%B0%E5%9B%BE.html">← 返回大模型工厂地图</a>
+      <span class="pill" id="arch-pill">本地实时训练</span>
+      <a class="back-link" href="L01-%E6%A0%B7%E5%BC%A0-%E5%B7%A5%E5%8E%82%E5%9C%B0%E5%9B%BE.html">← 返回课件</a>
     </div>
   </header>
 
-  <!-- 4 大高惊艳度实验室切换 -->
+  <!-- 4 大主题紧凑切换 -->
   <section class="lab-bar" id="lab-bar">
     <button type="button" class="lab-card on" data-lab="movies">
-      <b>🎬 电影片名发明机 <span class="tag">原创涌现</span></b>
-      <span>喂进 72 部经典意象片名，看模型凭空发明出训练集里从未有过的全新大片名！</span>
+      <b>🎬 电影片名 <span class="tag">推荐</span></b>
+      <span>72 部片名，发明新大片名</span>
     </button>
     <button type="button" class="lab-card" data-lab="melody">
-      <b>🎵 电影配乐作曲机 <span class="tag">能听见变化</span></b>
-      <span>音符也是 Token！同一套 Transformer，10 秒内从刺耳乱音学会谱写电影感旋律并现场弹奏！</span>
+      <b>🎵 电影配乐 <span class="tag">可试听</span></b>
+      <span>从乱音学会写旋律</span>
     </button>
     <button type="button" class="lab-card" data-lab="names">
-      <b>🌌 角色 / 同学起名机 <span class="tag">Karpathy 经典</span></b>
-      <span>喂进角色名或全班同学姓名，让模型发明“班里第 31 位隐藏同学”的全新名字！</span>
+      <b>🌌 角色起名</b>
+      <span>自动起出全新角色名</span>
     </button>
     <button type="button" class="lab-card" data-lab="custom">
-      <b>✍️ 自由语料沙盒 <span class="tag">支持导入 .txt</span></b>
-      <span>粘贴电影台词、周杰伦歌词或任意文本（一行一句），亲手训出专属风格小模型！</span>
+      <b>✍️ 自由语料 <span class="tag">.txt</span></b>
+      <span>粘贴任意句子或歌词</span>
     </button>
   </section>
 
   <!-- 三栏工作台 -->
   <main class="grid">
-    <!-- 左栏：原料 + 超参数 + 训练控制 -->
+    <!-- 左栏：选语料 & 训练 -->
     <section class="card">
       <div class="hd">
-        <p class="lbl">① 训练原料与模型配置</p>
+        <p class="lbl">① 语料与训练</p>
         <label class="btn ghost sm" style="cursor:pointer">📂 导入 .txt<input type="file" id="file-in" accept=".txt,.md" style="display:none"></label>
       </div>
       <textarea class="data-ta" id="data-ta" spellcheck="false" aria-label="训练数据集（一行一条）"></textarea>
       <div class="stat-row">
-        <div class="stat-box"><small>训练样本</small><b id="st-lines">—</b></div>
-        <div class="stat-box"><small>词表大小 V</small><b id="st-vocab">—</b></div>
-        <div class="stat-box"><small>真实参数旋钮</small><b id="st-params" style="color:var(--warm)">—</b></div>
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:9px">
-        <div class="cfg-row">
-          <span>Transformer 层数</span>
-          <div class="btns">
-            <button type="button" class="btn ghost sm on" data-layers="1">1 层 · 极速</button>
-            <button type="button" class="btn ghost sm" data-layers="2">2 层 · 更深</button>
-          </div>
-        </div>
-        <div class="cfg-row">
-          <span>学习率 η（试调大看震荡）</span>
-          <b id="lr-val">0.016</b>
-        </div>
-        <input type="range" id="lr-range" min="0.004" max="0.060" step="0.002" value="0.016" aria-label="学习率">
-        <div style="font-size:11.5px;color:var(--muted);line-height:1.45">💡 <b>温度 T</b> 属于「生成阶段」（见右侧生成区），不参与左侧训练。</div>
+        <div class="stat-box"><small>样本数</small><b id="st-lines">—</b></div>
+        <div class="stat-box"><small>词表</small><b id="st-vocab">—</b></div>
+        <div class="stat-box"><small>参数旋钮</small><b id="st-params" style="color:var(--warm)">—</b></div>
       </div>
 
       <div class="big-loss">
         <div>
-          <p class="lbl" style="margin-bottom:3px">当前交叉熵损失 L</p>
+          <p class="lbl" style="margin-bottom:3px">当前损失 Loss</p>
           <div class="num" id="loss-num">—</div>
         </div>
-        <div class="step" id="step-txt">第 0 / 450 步<br>待训练（随机参数）</div>
+        <div class="step" id="step-txt">第 0 / 450 步<br>待训练</div>
       </div>
 
       <div class="btns">
-        <button type="button" class="btn" id="btn-train">▶ 开始训练</button>
-        <button type="button" class="btn ghost" id="btn-step">单步透视</button>
-        <button type="button" class="btn ghost" id="btn-reset">↺ 重置</button>
+        <button type="button" class="btn" id="btn-train" style="flex:1">▶ 开始训练</button>
+        <button type="button" class="btn ghost sm" id="btn-step">单步</button>
+        <button type="button" class="btn ghost sm" id="btn-reset">↺ 重置</button>
       </div>
 
       <div class="ticker" id="ticker">
-        点击 <b>▶ 开始训练</b>，看这颗真正的 Transformer 如何一步步压低损失、学会规律。
+        点击 <b>▶ 开始训练</b>，看模型如何压低 Loss、学会规律。
       </div>
+
+      <details class="adv-cfg">
+        <summary>高级参数（层数 / 学习率）</summary>
+        <div class="adv-body">
+          <div class="cfg-row">
+            <span>Transformer 层数</span>
+            <div class="btns">
+              <button type="button" class="btn ghost sm on" data-layers="1">1 层</button>
+              <button type="button" class="btn ghost sm" data-layers="2">2 层</button>
+            </div>
+          </div>
+          <div class="cfg-row">
+            <span>学习率 η</span>
+            <b id="lr-val">0.016</b>
+          </div>
+          <input type="range" id="lr-range" min="0.004" max="0.060" step="0.002" value="0.016" aria-label="学习率">
+        </div>
+      </details>
     </section>
 
-    <!-- 中栏：大脑 X 光透视台 -->
+    <!-- 中栏：实时透视台 -->
     <section class="card">
       <div class="hd">
-        <p class="lbl">② Transformer 大脑实时 X 光透视</p>
-        <span style="font-size:12px;color:var(--muted)">所有图表均为真实张量与梯度计算结果</span>
+        <p class="lbl">② 实时训练透视</p>
       </div>
 
-      <!-- 顶部双图：损失曲线 + 真实 2D 词向量星图 -->
+      <!-- 顶部双图：损失曲线 + 词向量星图 -->
       <div class="mid-top">
         <div class="subcard">
           <div class="hd">
-            <p class="lbl">损失下降曲线（对答案评分）</p>
+            <p class="lbl">损失曲线</p>
             <span id="loss-delta" style="font:700 11.5px var(--mono);color:var(--g)"></span>
           </div>
           <svg id="loss-svg" viewBox="0 0 340 165" role="img" aria-label="实时损失曲线"></svg>
         </div>
         <div class="subcard">
           <div class="hd">
-            <p class="lbl">实时 2D 词向量星图（PCA）</p>
-            <span style="font-size:11px;color:var(--muted)">相似 Token 逐渐靠拢</span>
+            <p class="lbl">词向量分布</p>
+            <span style="font-size:11px;color:var(--muted)">相近词靠拢</span>
           </div>
           <svg id="emb-svg" viewBox="0 0 340 165" role="img" aria-label="实时词向量二维分布"></svg>
         </div>
       </div>
 
-      <!-- 底部透视切换：真实多头注意力 X 光 vs 32 颗旋钮与三阶段成长 -->
+      <!-- 底部透视切换 -->
       <div class="subcard">
         <div class="hd">
           <div class="tabs">
-            <button type="button" class="tab on" data-xtab="attn">③ 真实多头注意力 X 光</button>
-            <button type="button" class="tab" data-xtab="knobs">④ 参数旋钮 &amp; 三阶段成长</button>
-            <button type="button" class="tab" data-xtab="code">&lt;/&gt; 实时代码与运行终端</button>
+            <button type="button" class="tab on" data-xtab="attn">注意力连线</button>
+            <button type="button" class="tab" data-xtab="knobs">参数旋钮</button>
+            <button type="button" class="tab" data-xtab="code">运行代码</button>
           </div>
           <div class="btns" id="head-btns">
             <button type="button" class="btn ghost sm on" data-head="0">头 1</button>
@@ -276,11 +288,11 @@
         <div id="pane-attn">
           <svg id="attn-svg" viewBox="0 0 680 158" role="img" aria-label="真实多头自注意力连线图"></svg>
           <div class="attn-toks" id="attn-toks" style="margin-top:6px"></div>
-          <p id="attn-desc" style="margin:7px 0 0;font-size:12px;color:var(--muted);text-align:center">点击上方任意一个生成的 Token，实时透视模型生成它时「回头看」了前面哪几个词。</p>
+          <p id="attn-desc" style="margin:6px 0 0;font-size:12px;color:var(--muted);text-align:center">点击上方任意词，看它回头关注了哪些前文。</p>
         </div>
 
         <div id="pane-knobs" hidden>
-          <p class="lbl" style="margin-bottom:6px">抽样 32 颗真实权重旋钮（来自注意力 Q/K/V 与前馈网络，随训练实时转动）</p>
+          <p class="lbl" style="margin-bottom:6px">抽样 32 颗真实旋钮 &amp; 三阶段成长</p>
           <div class="knob-grid" id="knob-grid"></div>
           <div class="snaps" id="snaps"></div>
         </div>
@@ -292,52 +304,62 @@
       </div>
     </section>
 
-    <!-- 右栏：当场试玩 + 创新度检验 + 逐词概率透视 -->
+    <!-- 右栏：试玩 & 提交 -->
     <section class="card">
       <div class="hd">
-        <p class="lbl">③ 当场试玩与创新度检验</p>
+        <p class="lbl">③ 试玩与提交</p>
         <span id="novel-rate" style="font:700 11.5px var(--mono);color:var(--g)"></span>
       </div>
 
-      <div style="display:flex;gap:7px">
-        <input class="inp" id="seed-in" placeholder="可选开头（留空随机创作）">
+      <div style="display:flex;gap:6px">
+        <input class="inp" id="seed-in" placeholder="可选开头词（留空随机）">
         <button type="button" class="btn" id="btn-gen">✨ 生成 6 个</button>
       </div>
 
       <div class="cfg-row">
-        <span>出货温度 T（稳妥 ⇄ 脑洞）</span>
+        <span>温度 T（稳妥 ⇄ 脑洞）</span>
         <b id="temp-val">1.00</b>
       </div>
       <input type="range" id="temp-range" min="0.25" max="1.60" step="0.05" value="1.00" aria-label="生成温度">
+      <div class="cfg-row" id="music-len-bar" hidden>
+        <span>乐段长度</span>
+        <div class="btns" style="gap:4px">
+          <button type="button" class="btn ghost sm" data-mlen="16">16 音</button>
+          <button type="button" class="btn ghost sm on" data-mlen="32">32 音</button>
+          <button type="button" class="btn ghost sm" data-mlen="48">48 音</button>
+          <button type="button" class="btn ghost sm" id="btn-stop-audio">⏹</button>
+        </div>
+      </div>
 
       <div class="out-list" id="out-list"></div>
 
-      <!-- 逐词步进生成 + Top-5 概率条 -->
-      <div class="prob-box">
-        <div class="hd">
-          <p class="lbl">逐 Token 步进生成 · 看 Top-5 候选概率</p>
-          <div class="btns">
-            <button type="button" class="btn green sm" id="btn-next-tok">+ 接 1 块</button>
-            <button type="button" class="btn ghost sm" id="btn-clear-tok">清空</button>
+      <details class="adv-cfg">
+        <summary>逐词步进 &amp; Top-5 概率</summary>
+        <div class="adv-body">
+          <div class="prob-box" style="padding:8px 10px">
+            <div class="hd">
+              <p class="lbl">逐块生成</p>
+              <div class="btns">
+                <button type="button" class="btn green sm" id="btn-next-tok">+ 接 1 块</button>
+                <button type="button" class="btn ghost sm" id="btn-clear-tok">清空</button>
+              </div>
+            </div>
+            <div class="step-str" id="step-str">点「+ 接 1 块」看逐词概率</div>
+            <div id="prob-bars"></div>
           </div>
         </div>
-        <div class="step-str" id="step-str">（点击「+ 接 1 块」，亲眼看模型一个词一个词往后吐）</div>
-        <div id="prob-bars"></div>
-      </div>
+      </details>
 
-      <div class="tip-box" id="tip-box">
-        <b>推荐体验顺序：</b>先别训练，点一次「✨ 生成 6 个」感受随机乱码；再点左侧「▶ 开始训练」（约 3 秒）；训完再生成并调高低温度，观察<b>「✨ 全新原创」</b>如何涌现！
-      </div>
-      <div style="margin-top:10px;padding:12px;border-radius:12px;border:1px solid rgba(255,196,107,.28);background:rgba(255,196,107,.06)">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-          <span style="font:700 12.5px/1 var(--sans);color:var(--warm)">🚀 一键提交到课堂展厅</span>
-          <span id="dsh-pub-status" style="font-size:11.5px;color:var(--muted)">自动附带选中样本与当前 Loss</span>
+      <div class="pub-card">
+        <div class="hd">
+          <span style="font:800 13px/1 var(--sans);color:var(--warm)">🚀 提交到班级展厅</span>
+          <span id="dsh-pub-status" style="font-size:11.5px;color:var(--muted)">自动附带选中样本与 Loss</span>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-          <input class="inp" id="pub-name" placeholder="给模型起个片名，如《午夜霓虹》">
-          <input class="inp" id="pub-slogan" placeholder="一句话 Slogan / 风格">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+          <input class="inp" id="pub-name" placeholder="模型片名，如《午夜霓虹》">
+          <input class="inp" id="pub-slogan" placeholder="一句话介绍">
         </div>
-        <button type="button" class="btn" id="btn-dsh-submit" style="width:100%">提交模型与样本到课堂</button>
+        <button type="button" class="btn" id="btn-dsh-submit" style="width:100%">提交模型与样本</button>
       </div>
     </section>
   </main>
@@ -377,37 +399,29 @@
       name: '🎵 电影配乐作曲机',
       mode: 'space', // 按空格切分（每个音符就是一个 Token！）
       sep: ' ',
-      maxGen: 13,
+      maxGen: 32,
       defaultSeed: '',
       seedHint: '可选开头音符（如：E4 G4 或 C5 G4）',
       lr: 0.014,
       maxSteps: 180,
-      tip: '<b>经典旋律训练集：</b>已内置《菊次郎的夏天》《星际穿越》《千与千寻》《天空之城》《卡农》等电影感旋律动机！先在<b>未训练时</b>点生成并点 <b>▶ 试听</b>（刺耳乱音），训练 3 秒后再试听，亲耳听见它学会谱写经典配乐！',
+      tip: '已内置多段 24 音符电影感旋律，支持生成 16 / 32 / 48 音符完整乐段。',
       data: [
-        'C4 D4 E4 G4 E4 D4 E4 G4 A4 G4 E4 —',
-        'E4 G4 A4 C5 A4 G4 E4 D4 E4 G4 E4 —',
-        'C5 B4 A4 G4 F4 E4 F4 G4 C5 — — —',
-        'E4 G4 C5 B4 A4 G4 E4 G4 A4 G4 E4 —',
-        'A4 E5 A4 E5 B4 E5 B4 E5 C5 E5 C5 E5',
-        'A4 E5 B4 E5 C5 E5 D5 E5 C5 B4 A4 —',
-        'G4 A4 C5 B4 A4 G4 E4 D4 E4 G4 A4 —',
-        'E4 A4 B4 C5 B4 C5 E5 B4 — E4 A4 —',
-        'A4 G4 A4 C5 G4 — E4 F4 E4 F4 C5 E4',
-        'C5 B4 A4 B4 C5 E5 D5 C5 B4 A4 G4 —',
-        'E5 D5 C5 B4 A4 G4 A4 B4 C5 — — —',
-        'C5 G4 A4 E4 F4 C4 F4 G4 C5 G4 A4 E4',
-        'G4 C5 B4 A4 G4 E4 D4 E4 G4 A4 G4 —',
-        'E4 G4 A4 B4 C5 B4 A4 G4 E4 D4 C4 —',
-        'A4 C5 D5 E5 D5 C5 A4 G4 E4 G4 A4 —',
-        'G4 E4 G4 A4 C5 B4 A4 G4 E4 D4 E4 —',
-        'C4 E4 G4 C5 B4 A4 G4 E4 D4 E4 G4 —',
-        'D4 E4 G4 A4 C5 D5 C5 A4 G4 E4 D4 —',
-        'E4 G4 B4 A4 G4 E4 D4 E4 G4 A4 G4 —',
-        'C5 A4 G4 E4 G4 A4 C5 D5 E5 D5 C5 —',
-        'G4 A4 B4 C5 D5 C5 B4 A4 G4 E4 G4 —',
-        'E4 D4 C4 D4 E4 G4 A4 C5 B4 A4 G4 —',
-        'A4 G4 E4 G4 A4 C5 D5 C5 A4 G4 E4 —',
-        'C5 D5 E5 G5 E5 D5 C5 A4 G4 E4 G4 —'
+        'C4 D4 E4 G4 E4 D4 E4 G4 A4 G4 E4 — E4 G4 A4 C5 A4 G4 E4 D4 E4 G4 E4 —',
+        'E4 G4 A4 C5 B4 A4 G4 E4 G4 A4 G4 — G4 A4 C5 D5 E5 D5 C5 A4 G4 E4 G4 —',
+        'C5 B4 A4 G4 F4 E4 F4 G4 C5 G4 E4 — C5 B4 A4 G4 F4 E4 D4 E4 C4 — — —',
+        'E4 G4 C5 B4 A4 G4 E4 G4 A4 G4 E4 — D4 E4 G4 A4 C5 B4 A4 G4 E4 D4 E4 —',
+        'A4 E5 A4 E5 B4 E5 B4 E5 C5 E5 C5 E5 A4 E5 B4 E5 C5 E5 D5 E5 C5 B4 A4 —',
+        'G4 A4 C5 B4 A4 G4 E4 D4 E4 G4 A4 — A4 C5 D5 E5 D5 C5 A4 G4 E4 G4 E4 —',
+        'E4 A4 B4 C5 B4 C5 E5 B4 — E4 A4 — A4 G4 A4 C5 G4 — E4 F4 E4 F4 C5 E4',
+        'C5 B4 A4 B4 C5 E5 D5 C5 B4 A4 G4 — E5 D5 C5 B4 A4 G4 A4 B4 C5 — — —',
+        'C5 G4 A4 E4 F4 C4 F4 G4 C5 G4 A4 E4 F4 G4 A4 B4 C5 B4 A4 G4 E4 G4 C5 —',
+        'G4 C5 B4 A4 G4 E4 D4 E4 G4 A4 G4 — E4 G4 A4 B4 C5 B4 A4 G4 E4 D4 C4 —',
+        'A4 C5 D5 E5 D5 C5 A4 G4 E4 G4 A4 — C5 D5 E5 G5 E5 D5 C5 A4 G4 E4 G4 —',
+        'C4 E4 G4 C5 B4 A4 G4 E4 D4 E4 G4 — G4 A4 B4 C5 D5 C5 B4 A4 G4 E4 C4 —',
+        'D4 E4 G4 A4 C5 D5 C5 A4 G4 E4 D4 — E4 G4 A4 C5 B4 A4 G4 E4 D4 E4 G4 —',
+        'E4 G4 B4 A4 G4 E4 D4 E4 G4 A4 G4 — C5 A4 G4 E4 G4 A4 C5 D5 E5 D5 C5 —',
+        'E4 D4 C4 D4 E4 G4 A4 C5 B4 A4 G4 — A4 G4 E4 G4 A4 C5 D5 C5 A4 G4 E4 —',
+        'G4 E4 G4 A4 C5 B4 A4 G4 E4 D4 E4 — C4 D4 E4 G4 A4 C5 B4 A4 G4 E4 C4 —'
       ].join('\n')
     },
     names: {
@@ -511,7 +525,7 @@
   }
 
   /* ==================== 全局状态 ==================== */
-  var curLabKey = 'movies';
+  var curLabKey = 'movies', musicLen = 32;
   var nLayers = 1;
   var modelRaw = '', model = null, trainSeqs = [], trainSet = new Set(), rawLines = [];
   var running = false, raf = 0, stepNo = 0, maxSteps = 420;
@@ -565,7 +579,7 @@
       return false;
     }
 
-    var blockSize = Math.min(18, Math.max(10, lab.maxGen + 3));
+    var blockSize = curLabKey === 'melody' ? 28 : Math.min(18, Math.max(10, lab.maxGen + 3));
     modelRaw = $('data-ta').value;
     model = new MicroGPT({
       vocab: vocab, blockSize: blockSize,
@@ -642,10 +656,14 @@
     if (!item || !item.attn) return;
     var layerIdx = model.L - 1; // 展示顶层最清晰的语义注意力
     var mat = item.attn[layerIdx][attnHead];
-    var toks = ['起'].concat(item.tokens);
+    var fullToks = ['起'].concat(item.tokens);
+    var offset = Math.max(0, fullToks.length - mat.length);
+    var toks = fullToks.slice(offset);
     var n = toks.length;
     if (attnFocusPos >= n) attnFocusPos = n - 1;
-    var focus = (playHighlightIdx != null && playHighlightIdx >= 0) ? Math.min(n - 1, playHighlightIdx + 1) : attnFocusPos;
+    var focus = (playHighlightIdx != null && playHighlightIdx >= 0)
+      ? Math.max(0, Math.min(n - 1, playHighlightIdx + 1 - offset))
+      : attnFocusPos;
 
     var W = 680, H = 158, y = 128;
     var step = Math.min(58, (W - 60) / Math.max(1, n));
@@ -677,7 +695,7 @@
 
     $('attn-toks').innerHTML = toks.map(function (tk, i) {
       var wt = row[i] || 0;
-      var cls = 'at-chip' + (i === focus ? ' focus' : (i < focus && wt >= 0.22 ? ' hot' : '')) + ((playHighlightIdx != null && i === playHighlightIdx + 1) ? ' playing' : '');
+      var cls = 'at-chip' + (i === focus ? ' focus' : (i < focus && wt >= 0.22 ? ' hot' : '')) + ((playHighlightIdx != null && i === playHighlightIdx + 1 - offset) ? ' playing' : '');
       return '<button type="button" class="' + cls + '" data-pos="' + i + '">' + esc(tk) + '</button>';
     }).join('');
 
@@ -725,7 +743,9 @@
     generatedItems = [];
     var novelCount = 0;
     for (var i = 0; i < count; i++) {
-      var g = model.generate(seedToks, lab.maxGen, temp, 10);
+      var tgtLen = curLabKey === 'melody' ? musicLen : lab.maxGen;
+      var minL = curLabKey === 'melody' ? Math.round(musicLen * 0.8) : 0;
+      var g = model.generate(seedToks, tgtLen, temp, 10, minL);
       var txt = g.tokens.join(lab.sep);
       var isOld = trainSet.has(txt);
       if (!isOld && g.tokens.length >= 2) novelCount++;
@@ -889,7 +909,8 @@
     $('seed-in').placeholder = lab.seedHint;
     $('lr-range').value = lab.lr;
     $('lr-val').textContent = lab.lr.toFixed(3);
-    $('tip-box').innerHTML = lab.tip;
+    if ($('tip-box')) $('tip-box').innerHTML = lab.tip;
+    if ($('music-len-bar')) $('music-len-bar').hidden = curLabKey !== 'melody';
     buildModel();
   }
 
@@ -991,6 +1012,16 @@
   });
   $('btn-reset').addEventListener('click', buildModel);
   $('btn-gen').addEventListener('click', function () { generateBatch(6); });
+  if ($('music-len-bar')) $('music-len-bar').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mlen]');
+    if (b) {
+      musicLen = +b.dataset.mlen;
+      [].forEach.call($('music-len-bar').querySelectorAll('[data-mlen]'), function (x) { x.classList.toggle('on', +x.dataset.mlen === musicLen); });
+      generateBatch(6);
+      return;
+    }
+    if (e.target.closest('#btn-stop-audio')) { stopAudio(); renderAttentionXRay(-1); }
+  });
   $('btn-next-tok').addEventListener('click', stepGenerateOne);
   $('btn-clear-tok').addEventListener('click', resetStepGen);
 
