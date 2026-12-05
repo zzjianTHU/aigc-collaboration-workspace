@@ -159,7 +159,7 @@ html, body { height: 100%; overflow: hidden; }
 .chnav .go:hover { color: #0b0d13; }
 @media (prefers-reduced-motion: reduce) { .smoke i, .ring.on { animation: none; } .ch-layer { transition: none; } }
 
-/* ---------- 开场三页：极简留白 ---------- */
+/* ---------- 开场导入页：极简留白 ---------- */
 #opening[hidden], #opening section[hidden], #factory[hidden] { display: none; }
 #opening { height: 100%; overflow: auto; }
 .open-page { min-height: 100%; display: grid; align-content: center; padding: clamp(28px, 6vw, 88px); }
@@ -212,6 +212,20 @@ html, body { height: 100%; overflow: hidden; }
 .q-demo[hidden] { display: none; }
 @media (max-width: 760px) { .q-guesses { grid-template-columns: 1fr; } }
 @media (max-width: 540px) { #intro-page .frs { grid-template-columns: 1fr; } }
+
+/* AI 体系：用边界表示范围，用循环表示应用。 */
+#ai-map-page { padding:clamp(20px,3vw,44px); }
+#ai-map-page .inner { max-width:1200px; gap:16px; }
+.ai-map { width:100%; height:auto; max-height:57vh; display:block; overflow:visible; }
+.ai-map text { font-family:"Noto Sans SC","PingFang SC",sans-serif; }
+.ai-map .map-title { font-size:24px; font-weight:800; fill:#eef0f6; }
+.ai-map .map-small { font-size:17px; fill:#a7afc2; }
+.ai-map .map-line { fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.ai-map [role="button"] { cursor:pointer; outline:none; }
+.ai-map [role="button"]:hover .map-card,.ai-map [role="button"]:focus-visible .map-card { stroke:#eef0f6; stroke-width:2.5; }
+.ai-map [aria-pressed="true"] .map-card { stroke-width:2.5; }
+.ai-map-note { min-height:2.8em; margin:0; border-left:3px solid var(--warm); padding:8px 14px; color:var(--fg); font-size:clamp(15px,1.5vw,19px); line-height:1.5; background:#ffc46b08; border-radius:0 10px 10px 0; }
+@media(max-width:650px) { .ai-map-scroll { overflow:auto; } .ai-map { min-width:760px; max-height:none; } }
 </style>
 
 <body data-lesson="L01">
@@ -253,12 +267,66 @@ html, body { height: 100%; overflow: hidden; }
         </div></div>
       </div>
       <div class="pos-one"><span>本课定位</span>先看懂 AI 的底层逻辑，再学会用影像讲故事。</div>
-      <nav class="chnav"><button data-open="0">← 封面</button><button id="survey-send">下发课前问卷 · 8 题</button><button id="survey-results">问卷结果</button><button class="go" data-open="2">进入第 01 课 →</button></nav>
+      <nav class="chnav"><button data-open="0">← 封面</button><button id="survey-send">下发课前问卷 · 8 题</button><button id="survey-results">问卷结果</button><button class="go" data-open="2">看看 AI 全景 →</button></nav>
       <p id="survey-status" role="status" style="text-align:center;font-size:12px;color:var(--muted);margin:8px 0 0">3—5 分钟 · 通过课堂互动发送到学生端</p>
     </div>
   </section>
 
-  <!-- 第 3 页：开场提问（留白聚焦，点击可展开全班词语接龙） -->
+  <section class="open-page" id="ai-map-page" aria-labelledby="ai-map-title" hidden data-note="AI 体系教学地图：按任务能力定位，不是互斥的技术分类树。先看 AI 的广泛任务，再看生成内容的模型；突出语言大模型。多模态可跨文字、图像和声音。智能体是模型结合工具、目标和反馈的系统。">
+    <div class="inner">
+      <div class="tc"><span class="ch">AI 体系全景</span><span>先找到今天的位置</span></div>
+      <h2 class="h-l" id="ai-map-title">AI 的世界，<span class="warm">我们从这里出发</span></h2>
+      <div class="ai-map-scroll">
+      <svg class="ai-map" viewBox="0 0 1200 440" aria-labelledby="ai-map-svg-title ai-map-svg-desc">
+        <title id="ai-map-svg-title">AI 任务与模型能力地图</title>
+        <desc id="ai-map-svg-desc">AI 范围内包含识别、预测、决策等任务及生成内容的能力。生成式 AI 区域展示语言、图像视频和声音；多模态可结合不同类型信息。下方独立流程展示智能体组织模型和工具，通过结果反馈继续行动。</desc>
+        <defs><marker id="ai-map-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 2L8 5L2 8" fill="none" stroke="#8390aa" stroke-width="1.6"/></marker></defs>
+        <rect x="2" y="2" width="1196" height="436" rx="22" fill="#0e131f" stroke="#344056"/>
+        <text x="26" y="37" class="map-title">人工智能 AI</text>
+        <text x="1170" y="35" text-anchor="end" class="map-small">按能力看 · 简化示意</text>
+        <g role="button" tabindex="0" aria-label="识别预测决策" aria-pressed="false" data-ai-topic="tasks">
+          <rect class="map-card" x="22" y="62" width="238" height="222" rx="16" fill="#171e2d" stroke="#46526b"/>
+          <g class="map-line" style="color:#a7afc2"><path d="M45 105 Q63 83 81 105 Q63 127 45 105Z"/><circle cx="63" cy="105" r="7"/><path d="M46 176V144M46 176H82M52 165L62 154L70 159L81 143"/><path d="M63 215V226M63 226H47V239M63 226H80V239"/><circle cx="63" cy="210" r="5"/></g>
+          <text x="99" y="113" class="map-title">识别</text><text x="99" y="170" class="map-title">预测</text><text x="99" y="235" class="map-title">决策</text>
+          <text x="141" y="269" text-anchor="middle" class="map-small">看出是什么 · 判断怎么办</text>
+        </g>
+        <rect x="278" y="52" width="898" height="234" rx="16" fill="#111826" stroke="#4b607e"/>
+        <text x="300" y="82" class="map-title">生成式 AI</text><text x="1153" y="80" text-anchor="end" class="map-small">生成新内容</text>
+        <g role="button" tabindex="0" aria-label="语言大模型，今天在这里" aria-pressed="true" data-ai-topic="language">
+          <rect class="map-card" x="298" y="99" width="270" height="140" rx="13" fill="#29251d" stroke="#ffc46b"/>
+          <g class="map-line" style="color:#ffc46b"><path d="M320 122H354V149H335L325 157V149H320Z"/><path d="M328 131H347M328 139H341"/></g>
+          <rect x="444" y="112" width="110" height="26" rx="13" fill="#ffc46b"/><text x="499" y="131" text-anchor="middle" font-size="15" font-weight="800" fill="#11141a">今天在这里</text>
+          <text x="320" y="188" class="map-title" style="fill:#ffc46b">语言大模型 LLM</text><text x="320" y="219" class="map-small">写故事 · 写代码</text>
+        </g>
+        <g role="button" tabindex="0" aria-label="图像与视频模型" aria-pressed="false" data-ai-topic="visual">
+          <rect class="map-card" x="590" y="99" width="270" height="140" rx="13" fill="#182236" stroke="#577bb0"/>
+          <g class="map-line" style="color:#8fb0ff"><rect x="612" y="118" width="42" height="35" rx="5"/><path d="M617 146L627 132L636 142L642 136L650 146"/><circle cx="645" cy="126" r="3"/><path d="M666 123L686 136L666 149Z"/></g>
+          <text x="612" y="188" class="map-title">图像 / 视频模型</text><text x="612" y="219" class="map-small">画角色 · 生成镜头</text>
+        </g>
+        <g role="button" tabindex="0" aria-label="声音模型" aria-pressed="false" data-ai-topic="audio">
+          <rect class="map-card" x="882" y="99" width="272" height="140" rx="13" fill="#132923" stroke="#41866c"/>
+          <g class="map-line" style="color:#5bdcb0"><path d="M907 131V141M915 123V149M923 116V156M931 125V147M939 130V142M947 122V150M955 129V143"/></g>
+          <text x="904" y="188" class="map-title">声音模型</text><text x="904" y="219" class="map-small">配音 · 配乐</text>
+        </g>
+        <path d="M433 248V258H1018V248M730 258V270" fill="none" stroke="#64748d" stroke-width="1.5"/>
+        <rect x="487" y="248" width="474" height="28" rx="14" fill="#111826"/><text x="724" y="269" text-anchor="middle" class="map-small">多模态：同一模型可结合文字、图像、声音</text>
+        <g role="button" tabindex="0" aria-label="智能体用模型和工具完成目标" aria-pressed="false" data-ai-topic="agent">
+          <rect class="map-card" x="22" y="319" width="1154" height="112" rx="16" fill="#1b1827" stroke="#74628e"/>
+          <text x="42" y="357" class="map-title" style="fill:#c3b0ff">应用 · 智能体</text><text x="42" y="391" class="map-small">组织模型与工具完成任务</text>
+          <g class="map-line" style="color:#8390aa" marker-end="url(#ai-map-arrow)"><path d="M420 368H468"/><path d="M658 368H706"/><path d="M896 368H944"/><path d="M1046 393V418H565V393"/></g>
+          <rect x="305" y="346" width="114" height="46" rx="10" fill="#282336"/><text x="362" y="376" text-anchor="middle" class="map-title">目标</text>
+          <rect x="480" y="346" width="178" height="46" rx="10" fill="#302839"/><text x="569" y="376" text-anchor="middle" class="map-title">模型</text>
+          <rect x="718" y="346" width="178" height="46" rx="10" fill="#302839"/><text x="807" y="376" text-anchor="middle" class="map-title">工具</text>
+          <rect x="956" y="346" width="178" height="46" rx="10" fill="#282336"/><text x="1045" y="376" text-anchor="middle" class="map-title">结果</text>
+          <rect x="730" y="405" width="150" height="26" fill="#1b1827"/><text x="805" y="425" text-anchor="middle" class="map-small">反馈后继续行动</text>
+        </g>
+      </svg></div>
+      <p class="ai-map-note" id="ai-map-note" role="status">今天：拆开语言大模型，看它怎样一个词元接一个词元地生成。</p>
+      <nav class="chnav"><button data-open="1">← 课程总览</button><button class="go" data-open="3">带着问题出发 →</button></nav>
+    </div>
+  </section>
+
+  <!-- 第 4 页：开场提问（留白聚焦，点击可展开全班词语接龙） -->
   <section class="open-page" id="question-page" aria-labelledby="question-title" hidden data-note="先留白 10 秒让全班思考：AI 到底是怎么写出下一个字的？听完同学在 A/B/C 中的猜想投票后，点“✨ 全班词语接龙”发起 3 轮收集与随机抽词共创，最后带着问题走进大模型工厂。">
     <div class="inner">
       <div class="tc"><span class="ch">第 01 课</span><span>AI 是怎么工作的</span></div>
@@ -270,10 +338,10 @@ html, body { height: 100%; overflow: hidden; }
       </div>
       <div class="q-demo" id="q-demo" hidden><div id="fig-1"></div></div>
       <nav class="chnav">
-        <button data-open="1">← 课程总览</button>
+        <button data-open="2">← AI 全景</button>
         <button type="button" id="toggle-demo">✨ 全班词语接龙</button>
         <button type="button" id="open-guess-board" style="opacity:.78" title="查看 A/B/C 全班投票分布（快捷键 D）">查看全班投票</button>
-        <button class="go" data-open="3">走进大模型工厂 →</button>
+        <button class="go" data-open="4">走进大模型工厂 →</button>
       </nav>
     </div>
   </section>
@@ -370,7 +438,7 @@ html, body { height: 100%; overflow: hidden; }
 <script src="assets/L01-tokenizer.js?v=5.1"></script>
 <script src="assets/L01-sfx.js?v=5.1"></script>
 <script src="assets/dsh-bridge.js?v=survey1"></script>
-<script src="assets/L01-figures.js?v=5.4"></script>
+<script src="assets/L01-figures.js?v=5.5"></script>
 <script>
 (function(){
   var send=document.getElementById('survey-send'), results=document.getElementById('survey-results'), status=document.getElementById('survey-status');
@@ -470,14 +538,20 @@ html, body { height: 100%; overflow: hidden; }
     var c = o.c, h = o.h;
     var winS = o.win ? 'repeating-linear-gradient(90deg, transparent 0 12px, rgba(255,236,190,.55) 12px 26px, transparent 26px 38px) 0 ' + Math.round(h * .5) + 'px / 100% 14px no-repeat,' : '';
     var winE = o.win ? 'repeating-linear-gradient(180deg, transparent 0 12px, rgba(255,236,190,.4) 12px 26px, transparent 26px 38px) ' + Math.round(h * .5) + 'px 0 / 14px 100% no-repeat,' : '';
-    var tun = o.tun != null ? 'linear-gradient(#04050a,#04050a) 0 ' + o.tun + 'px / 58px 50px no-repeat,' : '';
+    var tun = ''; // Real side openings below; no painted fake doorway.
     [ ['fn', 'top:0;height:' + h + 'px;background:' + faceBg(c, .5, '180deg')],
       ['fw', 'left:0;width:' + h + 'px;background:' + tun + faceBg(c, .62, '90deg')],
       ['fe', 'left:' + o.w + 'px;width:' + h + 'px;background:' + tun + winE + faceBg(c, .56, '90deg')],
       ['fs', 'top:' + o.d + 'px;height:' + h + 'px;background:' + winS + faceBg(c, .76, '180deg')],
       ['ft', 'transform:translateZ(' + h + 'px);background:' + (o.stud ? STUD + ',' : '') + rgb(c, 1)]
     ].forEach(function (f) {
-      var i = document.createElement('i'); i.className = f[0]; i.style.cssText = f[1]; el.appendChild(i);
+      var i = document.createElement('i'); i.className = f[0]; i.style.cssText = f[1];
+      if(o.tun != null && (f[0] === 'fw' || f[0] === 'fe')) {
+        var a=o.tun, b=a+66;
+        // Side-face x is world height; y is depth. Leave 58px headroom above the belt.
+        i.style.clipPath='polygon(0 0,100% 0,100% 100%,0 100%,0 '+b+'px,58px '+b+'px,58px '+a+'px,0 '+a+'px)';
+      }
+      el.appendChild(i);
     });
     if (o.txt) el.lastChild.textContent = o.txt;
     if (o.key) { el.dataset.key = o.key; el.classList.add('hit'); }
@@ -572,15 +646,24 @@ html, body { height: 100%; overflow: hidden; }
   box({ x: 54, y: 660, w: 30, d: 26, h: 96, c: PALE, key: 'gate' });
   box({ x: 48, y: 568, w: 42, d: 124, h: 22, z: 96, c: GREEN, key: 'gate', stud: 1 }); tag('gate');
   var belt = box({ x: 60, y: 605, w: 1180, d: 50, h: 16, c: BELTC, cls: 'belt' });
+  function portal(x, y, width, key, color) {
+    // Physical jambs and lintel surround a clear 66px-wide, 58px-high opening.
+    [x - 4, x + width].forEach(function(side){
+      [y - 4, y + 66].forEach(function(jamb){box({x:side,y:jamb,w:4,d:4,h:58,c:color,key:key});});
+      box({x:side,y:y-4,w:4,d:74,h:4,z:58,c:color,key:key});
+    });
+  }
   function shop(x, key, no) {
     shadow(x, 560, 130, 140, 110);
-    box({ x: x, y: 560, w: 130, d: 140, h: 100, c: BLUE, key: key, win: 1, tun: 45 });
+    box({ x: x, y: 560, w: 130, d: 140, h: 100, c: BLUE, key: key, win: 1, tun: 37 });
+    portal(x,597,130,key,[143,176,255]);
     box({ x: x - 6, y: 554, w: 142, d: 152, h: 9, z: 100, c: [122, 162, 255], key: key, txt: no });
   }
   shop(200, 'tok', '1'); tag('tok');
   shop(420, 'vec', '2'); tag('vec');
   shadow(640, 548, 200, 164, 200);
-  box({ x: 640, y: 548, w: 200, d: 164, h: 62, c: WARM, key: 'attn', tun: 57 });
+  box({ x: 640, y: 548, w: 200, d: 164, h: 62, c: WARM, key: 'attn', tun: 49 });
+  portal(640,597,200,'attn',[255,214,150]);
   for (var f = 0; f < 3; f++) {
     box({ x: 648, y: 556, w: 184, d: 148, h: 8, z: 62 + f * 40, c: [90, 66, 30], key: 'attn' });
     box({ x: 640, y: 548, w: 200, d: 164, h: 32, z: 70 + f * 40, c: WARM, key: 'attn', win: 1 });
@@ -637,7 +720,7 @@ html, body { height: 100%; overflow: hidden; }
     var r = rounds[round], t = done ? CYCLE - 1 : now % CYCLE, onBelt = t < BELT;
     var x = onBelt ? 185 + (t / BELT) * 1045 : 0;
     var stageNo = x < 265 ? 0 : x < 485 ? 1 : x < 740 ? 2 : 3;
-    var shipped = !onBelt || x >= 995, gap = stageNo === 0 ? 30 : 40;
+    var shipped = !onBelt || x >= 995, gap = stageNo === 0 ? 34 : 40;
     if (playing && window.L01SFX) {
       if (onBelt && !shipped && prevStage >= 0 && stageNo > prevStage) window.L01SFX.beltTick();
       if (shipped && !prevShipped) window.L01SFX.shipOut();
@@ -773,7 +856,8 @@ html, body { height: 100%; overflow: hidden; }
   }
   function openCurrentBoard() {
     if (!window.DSH_BRIDGE) return;
-    if (!opening.hidden && openingIndex === 2) { window.DSH_BRIDGE.launchTask('T1_GUESS'); return; }
+    if (!opening.hidden && openingPages[openingIndex].id === 'question-page') { window.DSH_BRIDGE.launchTask('T1_GUESS'); return; }
+    if (!opening.hidden) { window.DSH_BRIDGE.openBoard('T0_SURVEY'); return; }
     var s = STOPS[cur];
     var tid = (s && s.taskId) || 'T2_HUMAN_LM';
     if (window.DSH_BRIDGE.role && window.DSH_BRIDGE.role() === 'teacher') window.DSH_BRIDGE.launchTask(tid);
@@ -830,7 +914,7 @@ html, body { height: 100%; overflow: hidden; }
     if (goNext && cur < STOPS.length - 1) select(cur + 1); else fly(shot(cur), 500);
   }
 
-  /* ---------- 开场三页控制 ---------- */
+  /* ---------- 开场导入页控制 ---------- */
   var opening = document.getElementById('opening'), factory = document.getElementById('factory');
   var openingPages = Array.from(opening.querySelectorAll('.open-page')), openingIndex = 0, demoBuilt = false;
   var qDemo = document.getElementById('q-demo'), toggleDemoBtn = document.getElementById('toggle-demo');
@@ -844,6 +928,18 @@ html, body { height: 100%; overflow: hidden; }
   if (openGuessBtn) {
     openGuessBtn.addEventListener('click', function () { window.DSH_BRIDGE.pushTask('T1_GUESS'); });
   }
+  var aiNotes = {
+    tasks:'识别、预测、决策也是 AI 的任务，例如认出物体、预估需求、规划路线。',
+    language:'今天：拆开语言大模型，看它怎样一个词元接一个词元地生成。',
+    visual:'后续创作：生成角色图与动态镜头；它们的生成过程不都等同于逐词接龙。',
+    audio:'声音也可以生成：让台词有声音，让画面有音乐。',
+    agent:'例如：模型规划短片 → 调用生图工具 → 查看结果 → 再调整。'
+  };
+  document.querySelectorAll('[data-ai-topic]').forEach(function(node){
+    function choose(){document.getElementById('ai-map-note').textContent=aiNotes[node.dataset.aiTopic];document.querySelectorAll('[data-ai-topic]').forEach(function(n){n.setAttribute('aria-pressed',String(n===node));});}
+    node.addEventListener('click',choose);
+    node.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();choose();}});
+  });
   function showPage(index, fromGesture) {
     var wasOpening = !opening.hidden;
     openingIndex = index;
@@ -871,7 +967,7 @@ html, body { height: 100%; overflow: hidden; }
     var button = e.target.closest('[data-open]');
     if (button) showPage(Number(button.dataset.open), true);
   });
-  function step(d) { if (d < 0 && cur <= 0) { showPage(2); return; } select(cur < 0 ? 0 : cur + d); }
+  function step(d) { if (d < 0 && cur <= 0) { showPage(openingPages.length - 1); return; } select(cur < 0 ? 0 : cur + d); }
   goBtn.addEventListener('click', function () { enter(cur); });
   document.getElementById('next').addEventListener('click', function () { step(1); });
   document.getElementById('prev').addEventListener('click', function () { step(-1); });

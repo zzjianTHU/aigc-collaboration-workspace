@@ -1702,7 +1702,7 @@
     ]);
   };
 
-  /* 13 注意力 + Transformer（2 页：页 1 注意力与两次 Softmax 分工，页 2 多层堆叠成 Transformer） */
+  /* 13 注意力 + Transformer（2 页：页 1 注意力与 Softmax 两处用途，页 2 多层堆叠成 Transformer） */
   F[13] = function (w) {
     makeSubPages(w, [
       {
@@ -1721,7 +1721,7 @@
             '<p class="flabel" style="margin:2px 0 0">切换前文，看看「他」参考谁</p>' +
             '<div class="fbtns"><button type="button" class="fbtn ghost on" data-s="cam">摄影师接分镜</button><button type="button" class="fbtn ghost" data-s="end">导演改结局</button></div>' +
             '<div class="fout" style="font-size:15.5px;min-height:2.2em"></div>' +
-            '<div class="def-box" style="border-left-color:#3fe0a0;font-size:12.5px"><b>两次 Softmax 的分工</b>：这里得到<b>阅读权重</b>；出货车间得到<b>下一词概率</b>。各自加起来都是 1。</div>' +
+            '<div class="def-box" style="border-left-color:#3fe0a0;font-size:12.5px"><b>Softmax 的两处用途</b>：这里得到<b>阅读权重</b>；出货车间得到<b>下一词概率</b>。各自加起来都是 1。</div>' +
             '<button type="button" class="fbtn" data-subnext="1">下一步：堆叠成 Transformer →</button></div></div>');
           function weightsOf(s, idx) {
             if (s.att[idx]) return s.att[idx];
