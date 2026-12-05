@@ -192,6 +192,14 @@
 .term-box .dim { color: #6c7a96; } .term-box .ok { color: #3fe0a0; font-weight: 700; }
 
 /* 11-2 Transformer 多层堆叠 */
+.tf-namesake { display:grid; grid-template-columns:96px minmax(0,1fr); gap:12px; align-items:center; }
+.tf-namesake img { display:block; width:96px; height:108px; object-fit:cover; border-radius:10px; border:1px solid rgba(255,255,255,.18); }
+.tf-namesake b { color:var(--warm); font-size:17px; }
+.tf-namesake p { margin:5px 0 0; font-size:13px; line-height:1.6; color:var(--muted); }
+.tf-reference { display:flex; flex-direction:column; gap:5px; }
+.tf-reference a { text-align:center; text-decoration:none; }
+.tf-reference small { color:var(--muted); font-size:11px; line-height:1.5; }
+
 .tf-stack { display: flex; flex-direction: column-reverse; gap: 8px; }
 .tf-layer { padding: 14px 18px; border-radius: 14px; background: var(--panel); border: 1.5px solid rgba(255,255,255,.14); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; transition: all .2s; }
 .tf-layer:hover { border-color: var(--warm); }
@@ -1742,10 +1750,11 @@
             '<p class="flabel" style="margin:0">点击右侧步骤，看每个词元的表示如何逐层加工</p>' +
             '<svg class="tf-crane-svg" viewBox="0 0 760 300" role="img" aria-label="塔吊吊装集装箱盖成Transformer摩天大楼"></svg></div>' +
             '<div class="fpanel fside">' +
-            '<div class="def-box"><b>Transformer（2017）</b>：把<b>注意力和前馈计算</b>组成模块，重复多层。本课展示用于逐词生成的版本。</div>' +
+            '<div class="tf-namesake"><a href="https://www.hasbropulse.com/product/transformers-studio-series-mtmte-collection-the-transformers-the-movie-leader-class-optimus-prime/G22505L00" target="_blank" rel="noopener noreferrer" title="图片来源：Hasbro Pulse"><img src="assets/L01-optimus-prime.jpg" alt="变形金刚擎天柱，作为 Transformer 名称的趣味联想" width="96" height="108"></a><div><b>Transformer</b><p>注意力 + 前馈计算<br>组成模块，重复多层。</p><p style="font-size:11px">配图：变形金刚 · 名字联想<br>图片来源：Hasbro</p></div></div>' +
             '<p class="flabel" style="margin:4px 0 0">当前加工步骤</p>' +
             '<div class="fout tf-desc" style="font-size:16px;line-height:1.6;min-height:4.4em"></div>' +
-            '<span class="ftag warm tf-ex" style="align-self:flex-start"></span></div></div>');
+            '<span class="ftag warm tf-ex" style="align-self:flex-start"></span>' +
+            '<div class="tf-reference"><a class="fbtn ghost" href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener noreferrer">打开真实 Transformer ↗</a><small>GPT-2 实例：词向量 → 注意力 → 下一词</small></div></div></div>');
           function draw() {
             var it = LAYERS[cur];
             var h = '<rect x="1" y="1" width="758" height="298" rx="16" fill="#10131e" stroke="rgba(255,255,255,.11)"/>';
