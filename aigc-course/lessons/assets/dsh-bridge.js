@@ -527,17 +527,20 @@
       var cfg = Object.assign({}, def, extraCfg || {});
       delete cfg.task_id;
       S.curBoard = taskId;
-      if (cfg.form) {
+      var noBoard = !!cfg.noBoard;
+      delete cfg.noBoard;
+      var requireAck = !!cfg.requireAck; delete cfg.requireAck;
+      if (cfg.form || requireAck) {
         if (!S.online || S.closed) return Promise.reject(new Error('请先连接正在进行的课堂'));
         var mid=rid('p');
         return new Promise(function(resolve,reject){
           var timer=setTimeout(function(){off('ack',handler);reject(new Error('下发确认超时，请查看学生端后重试'));},6000);
-          function handler(d){if(d.mid!==mid)return;clearTimeout(timer);off('ack',handler);if(!d.ok){reject(new Error(d.error||'下发失败'));return;}openBoard(taskId);resolve(true);}
+          function handler(d){if(d.mid!==mid)return;clearTimeout(timer);off('ack',handler);if(!d.ok){reject(new Error(d.error||'下发失败'));return;}if(!noBoard)openBoard(taskId);emit('push',{task_id:taskId,config:cfg});resolve(true);}
           on('ack',handler);send({type:'teacher:push_task',mid:mid,task_id:taskId,config:cfg,ts:nowMs()});
         });
       }
       send({ type: 'teacher:push_task', mid: rid('p'), task_id: taskId, config: cfg, ts: nowMs() });
-      openBoard(taskId);
+      if (!noBoard) openBoard(taskId);
       emit('push', { task_id: taskId, config: cfg });
       return Promise.resolve(true);
     },

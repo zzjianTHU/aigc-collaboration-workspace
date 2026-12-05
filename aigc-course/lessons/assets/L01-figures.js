@@ -4,10 +4,63 @@
   var css = `
 .figwrap { width: 100%; }
 .fig { width: 100%; display: grid; gap: 20px; align-items: stretch; }
-.tf-story-head { display:flex; align-items:center; justify-content:space-between; gap:18px; font-size:23px; }
-.tf-story-head img { object-fit:cover; border-radius:12px; }
 .story-attn { gap:12px; }
 .story-attn svg { max-height:44vh; }
+/* 13 Transformer & 注意力全新影院暗色 UI */
+.tf-stage { display: flex; flex-direction: column; gap: 12px; justify-content: space-between; }
+.tf-arcs { width: 100%; height: 104px; display: block; overflow: visible; }
+.tf-tok-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.tf-tok { background: #0c101a; border: 1.5px solid rgba(255,255,255,.12); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; transition: all .2s; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--fg); font: 700 17px/1.2 "Noto Sans SC", sans-serif; }
+.tf-tok:hover { border-color: rgba(255,196,107,.55); transform: translateY(-2px); }
+.tf-tok small { font: 600 11px/1 "JetBrains Mono", "Noto Sans SC", monospace; color: var(--muted); }
+.tf-tok.focus { background: rgba(255,196,107,.16); border-color: var(--warm); color: var(--warm); box-shadow: 0 0 0 2px rgba(255,196,107,.22); }
+.tf-tok.focus small { color: var(--warm); }
+.tf-tok.hit-w { border-color: rgba(255,196,107,.75); background: rgba(255,196,107,.10); }
+.tf-tok.hit-b { border-color: rgba(128,167,255,.75); background: rgba(128,167,255,.10); }
+.tf-tok.hit-g { border-color: rgba(63,224,160,.75); background: rgba(63,224,160,.10); }
+.tf-vec-cmp { display: grid; grid-template-columns: 1fr auto 1.25fr; gap: 10px; align-items: center; background: #0a0e17; border: 1px solid rgba(255,255,255,.10); border-radius: 14px; padding: 12px 14px; }
+.tf-vec-box { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tf-vec-box small { font: 600 11.5px/1.2 "Noto Sans SC", sans-serif; color: var(--muted); }
+.tf-bars { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; height: 22px; }
+.tf-bars i { display: block; border-radius: 3px; transition: background .25s, opacity .25s; }
+.tf-arrow-badge { font: 700 12px/1.3 "Noto Sans SC", sans-serif; color: var(--warm); background: rgba(255,196,107,.10); border: 1px solid rgba(255,196,107,.32); border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
+.tf-next-hint { font-size: 13.5px; color: var(--fg); line-height: 1.5; background: rgba(63,224,160,.07); border: 1px solid rgba(63,224,160,.25); border-radius: 10px; padding: 8px 12px; }
+.tf-next-hint b { color: var(--g); }
+.tf-heads { display: flex; flex-direction: column; gap: 9px; }
+.tf-head-row { display: grid; grid-template-columns: 132px 1fr 122px; gap: 12px; align-items: center; background: #0b0f19; border: 1.5px solid rgba(255,255,255,.11); border-radius: 13px; padding: 10px 13px; cursor: pointer; transition: all .22s; text-align: left; width: 100%; }
+.tf-head-row:hover { border-color: rgba(255,255,255,.32); }
+.tf-head-row.dim { opacity: .26; }
+.tf-head-row.on { background: rgba(255,255,255,.04); }
+.tf-head-name { display: flex; flex-direction: column; gap: 2px; }
+.tf-head-name b { font-size: 14.5px; }
+.tf-head-name small { font-size: 11.5px; color: var(--muted); }
+.tf-head-bar { display: flex; align-items: center; gap: 8px; }
+.tf-head-track { flex: 1; height: 10px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; }
+.tf-head-track i { display: block; height: 100%; border-radius: 999px; transition: width .3s; }
+.tf-head-clue { font: 700 12.5px/1.3 "Noto Sans SC", sans-serif; text-align: right; color: var(--fg); }
+.tf-merge { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(63,224,160,.08); border: 1px solid rgba(63,224,160,.32); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; color: var(--fg); }
+.tf-merge-strip { display: flex; gap: 4px; width: 130px; height: 10px; flex-shrink: 0; }
+.tf-merge-strip i { flex: 1; border-radius: 999px; }
+.tf-arch { display: grid; grid-template-columns: 225px minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.tf-tower { display: flex; flex-direction: column; gap: 7px; justify-content: space-between; }
+.tf-cap { font: 600 12px/1.3 "Noto Sans SC", sans-serif; color: var(--muted); text-align: center; padding: 6px 8px; border-radius: 10px; background: #0a0e17; border: 1px dashed rgba(255,255,255,.16); }
+.tf-cap.top { color: var(--g); border-color: rgba(63,224,160,.4); background: rgba(63,224,160,.07); }
+.tf-blk-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 12px; background: #0c101a; border: 1.5px solid rgba(255,255,255,.12); color: var(--fg); cursor: pointer; text-align: left; transition: all .2s; }
+.tf-blk-btn:hover { border-color: rgba(255,196,107,.5); }
+.tf-blk-btn.on { background: rgba(255,196,107,.13); border-color: var(--warm); box-shadow: 0 0 0 1px rgba(255,196,107,.25); }
+.tf-blk-btn b { font-size: 14.5px; color: var(--fg); }
+.tf-blk-btn.on b { color: var(--warm); }
+.tf-blk-btn small { font: 600 11.5px/1.2 "Noto Sans SC", sans-serif; color: var(--muted); }
+.tf-detail { background: #0a0e17; border: 1px solid rgba(255,255,255,.11); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; justify-content: space-between; }
+.tf-step-card { background: #121725; border: 1px solid rgba(255,255,255,.10); border-left: 3px solid var(--c, var(--warm)); border-radius: 11px; padding: 10px 13px; }
+.tf-step-card b { display: block; font-size: 14.5px; color: var(--c, var(--warm)); margin-bottom: 3px; }
+.tf-step-card p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.tf-conn { text-align: center; font: 600 11.5px/1 "Noto Sans SC", sans-serif; color: var(--muted); margin: -3px 0; }
+.tf-trivia { display: flex; align-items: center; gap: 11px; background: #0c101a; border: 1px solid rgba(255,255,255,.11); border-radius: 12px; padding: 9px 11px; }
+.tf-trivia img { width: 46px; height: 52px; object-fit: cover; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255,255,255,.16); }
+.tf-trivia b { display: block; font-size: 13.5px; color: var(--warm); margin-bottom: 2px; }
+.tf-trivia span { display: block; font-size: 12px; line-height: 1.45; color: var(--muted); }
+@media (max-width: 780px) { .tf-tok-row { grid-template-columns: repeat(3, 1fr); } .tf-vec-cmp, .tf-arch, .tf-head-row { grid-template-columns: 1fr; } .tf-head-clue { text-align: left; } }
 .fig.two { grid-template-columns: minmax(0, 1fr) 300px; }
 .fig.half { grid-template-columns: 1fr 1fr; }
 .fig svg { width: 100%; height: auto; max-height: 45vh; display: block; }
@@ -402,7 +455,7 @@
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
     var f = put(w, '<div class="fig two">' +
       '<div class="relay">' +
-      '<div class="relay-head"><span class="flabel" style="margin:0">全班词语接龙 · 3 轮共创</span><span class="ftag warm r-step">第 1 / 3 轮 · 待发起</span></div>' +
+      '<div class="relay-head"><span class="flabel" style="margin:0">全班词语接龙 · 多轮共创</span><span class="ftag warm r-step">第 1 轮 · 待发起</span></div>' +
       '<div class="relay-box"></div>' +
       '<div class="relay-cards"></div>' +
       '<p class="relay-msg"></p>' +
@@ -410,15 +463,16 @@
       '<div class="fpanel fside">' +
       '<p class="flabel">选择开场句</p>' +
       '<div class="fbtns"><button type="button" class="fbtn ghost on" data-sc="0">雨停之后，天边</button><button type="button" class="fbtn ghost" data-sc="1">推开门，屋里只剩</button></div>' +
-      '<p class="fnote">点击下方按钮发起本轮收集，每位同学输入 1 个词语，收齐后随机抽 1 个接在句尾，共 3 轮。</p>' +
+      '<p class="fnote">点击下方按钮发起本轮收集，每位同学输入 1 个词语，收齐后随机抽 1 个接在句尾，可自由进行多轮。</p>' +
       '<button type="button" class="fbtn" data-a="main">▶ 发起第 1 轮收集</button>' +
+      '<button type="button" class="fbtn ghost" data-a="finish" hidden>✓ 结束本局并小结</button>' +
       '<button type="button" class="fbtn ghost" data-a="re">↺ 重新开始</button>' +
       '</div></div>');
 
-    var scIdx = 0, roundIdx = 0, phase = 'idle'; // idle | collecting | ready | spinning | done
+    var scIdx = 0, roundIdx = 0, gameSeq = 0, activeTaskId = 'T1_RELAY', phase = 'idle'; // idle | collecting | ready | spinning | done
     var chunks = [], submissions = [], timers = [], spinIdx = -1, winIdx = -1, lastNote = '';
     var boxEl = $(f, '.relay-box'), cardsEl = $(f, '.relay-cards'), stepEl = $(f, '.r-step'), msgEl = $(f, '.relay-msg');
-    var mainBtn = $(f, '[data-a="main"]');
+    var mainBtn = $(f, '[data-a="main"]'), finishBtn = $(f, '[data-a="finish"]');
 
     function clearTimers() { timers.forEach(clearTimeout); timers = []; }
     function currentText() { return SCENARIOS[scIdx].base + chunks.join(''); }
@@ -430,26 +484,27 @@
       }).join('') + (done ? '' : '<i></i>');
 
       if (done) {
-        stepEl.textContent = '已完成 3 轮共创'; stepEl.className = 'ftag ok';
+        stepEl.textContent = '已完成 ' + roundIdx + ' 轮共创'; stepEl.className = 'ftag ok';
         mainBtn.textContent = '↺ 再玩一局'; mainBtn.className = 'fbtn'; mainBtn.disabled = false;
       } else if (phase === 'idle') {
-        stepEl.textContent = '第 ' + (roundIdx + 1) + ' / 3 轮 · 待发起'; stepEl.className = 'ftag warm';
+        stepEl.textContent = '第 ' + (roundIdx + 1) + ' 轮 · 待发起'; stepEl.className = 'ftag warm';
         mainBtn.textContent = '▶ 发起第 ' + (roundIdx + 1) + ' 轮收集'; mainBtn.className = 'fbtn'; mainBtn.disabled = false;
       } else if (phase === 'collecting') {
-        stepEl.textContent = '第 ' + (roundIdx + 1) + ' / 3 轮 · 已收 ' + submissions.length + ' / 9 人'; stepEl.className = 'ftag warm';
+        stepEl.textContent = '第 ' + (roundIdx + 1) + ' 轮 · 已收 ' + submissions.length + ' 人'; stepEl.className = 'ftag warm';
         mainBtn.textContent = '正在收集同学词语…'; mainBtn.className = 'fbtn ghost'; mainBtn.disabled = true;
       } else if (phase === 'ready') {
-        stepEl.textContent = '第 ' + (roundIdx + 1) + ' / 3 轮 · 已收齐 ' + submissions.length + ' 个词'; stepEl.className = 'ftag ok';
+        stepEl.textContent = '第 ' + (roundIdx + 1) + ' 轮 · 已收 ' + submissions.length + ' 个词'; stepEl.className = 'ftag ok';
         mainBtn.textContent = '🎲 随机抽一个词续写'; mainBtn.className = 'fbtn green'; mainBtn.disabled = false;
       } else if (phase === 'spinning') {
         stepEl.textContent = '正在随机抽取…'; stepEl.className = 'ftag warm';
         mainBtn.textContent = '抽取中…'; mainBtn.className = 'fbtn ghost'; mainBtn.disabled = true;
       }
+      finishBtn.hidden = done || roundIdx < 1 || phase === 'spinning';
 
       if (done) {
-        cardsEl.innerHTML = '<div class="relay-empty" style="color:var(--fg)">刚才全班 3 轮共创的过程，正是大模型最核心的工作方式：<b>每一轮只根据已有前文，从候选词里抽一个接在后面，再把新句子当成下一轮的输入！</b></div>';
+        cardsEl.innerHTML = '<div class="relay-empty" style="color:var(--fg)">刚才全班 ' + roundIdx + ' 轮共创的过程，正是大模型最核心的工作方式：<b>每一轮只根据已有前文，从候选词里抽一个接在后面，再把新句子当成下一轮的输入！</b></div>';
       } else if (!submissions.length) {
-        cardsEl.innerHTML = '<div class="relay-empty">点击右侧 <b>「▶ 发起第 ' + (roundIdx + 1) + ' 轮收集」</b>，向全班 9 位同学推送当前句子，等待大家输入想接的词语。</div>';
+        cardsEl.innerHTML = '<div class="relay-empty">点击右侧 <b>「▶ 发起第 ' + (roundIdx + 1) + ' 轮收集」</b>，向全班同学推送当前句子，等待大家输入想接的词语。</div>';
       } else {
         cardsEl.innerHTML = submissions.map(function (it, idx) {
           var cls = 'rw-card' + (idx === winIdx ? ' win' : (idx === spinIdx ? ' spin' : ''));
@@ -467,41 +522,49 @@
       timers.push(setTimeout(function () {
         chunks.push(chosen.word);
         roundIdx++;
-        lastNote = '第 ' + roundIdx + ' 轮抽中 ' + esc(chosen.who) + ' 的 <span class="tw">「' + esc(chosen.word) + '」</span>，已接续到句子末尾！';
+        lastNote = '第 ' + roundIdx + ' 轮抽中 ' + esc(chosen.who) + ' 的 <span class="tw">「' + esc(chosen.word) + '」</span>，已接续到句子末尾！可继续发起第 ' + (roundIdx + 1) + ' 轮，或点击「✓ 结束本局并小结」。';
         submissions = []; winIdx = -1; spinIdx = -1;
-        if (roundIdx >= 3) {
-          phase = 'done';
-          if (window.DSH_BRIDGE) window.DSH_BRIDGE.addRelay(currentText());
-        } else {
-          phase = 'idle';
-        }
+        phase = 'idle';
         draw();
       }, 650));
+    }
+
+    function finishGame() {
+      clearTimers();
+      phase = 'done';
+      submissions = []; spinIdx = -1; winIdx = -1;
+      lastNote = '本局共完成 <b>' + roundIdx + ' 轮</b>全班共创，句型已同步保存。';
+      if (window.DSH_BRIDGE) window.DSH_BRIDGE.addRelay(currentText());
+      draw();
     }
 
     function launchRound() {
       clearTimers();
       phase = 'collecting'; submissions = []; spinIdx = -1; winIdx = -1;
-      lastNote = '已向全班 9 位同学发起第 ' + (roundIdx + 1) + ' 轮词语收集…';
-      logDsh('T1_RELAY', 'teacher:launch_round', { round: roundIdx + 1, context: currentText() });
+      var rNum = roundIdx + 1;
+      activeTaskId = gameSeq > 1 ? ('T1_RELAY_G' + gameSeq + '_R' + rNum) : ('T1_RELAY_R' + rNum);
+      window.L01_RELAY_TASK_ID = activeTaskId;
+      lastNote = '已向全班同学发起第 ' + rNum + ' 轮词语收集…';
+      logDsh(activeTaskId, 'teacher:launch_round', { round: rNum, context: currentText() });
       draw();
 
       // 供真实 WebSocket 插件实时写入同学词语的公开入口
       window.L01_RELAY_PUSH_WORD = function (word, who) {
         if (phase !== 'collecting' && phase !== 'ready') return;
-        var clean = String(word || '').trim().slice(0, 8);
+        var clean = String(word || '').trim().slice(0, 12);
         if (!clean) return;
-        submissions.push({ word: clean, who: who || ('同学' + (submissions.length + 1)) });
+        submissions.push({ word: clean, who: '同学 #' + (submissions.length + 1) });
         if (submissions.length >= 1) phase = 'ready';
         draw();
       };
-      window.L01_RELAY_SET_SUBS = function (items) {
+      window.L01_RELAY_SET_SUBS = function (items, taskId) {
+        if (taskId && taskId !== activeTaskId) return;
         if (phase !== 'collecting' && phase !== 'ready') return;
         submissions = [];
         (items || []).forEach(function (it) {
           var w = (it.payload && (it.payload.text || it.payload.word)) || '';
           var clean = String(w).trim().slice(0, 12);
-          if (clean) submissions.push({ word: clean, who: it.who || '同学' });
+          if (clean) submissions.push({ word: clean, who: '同学 #' + (submissions.length + 1) });
         });
         if (submissions.length >= 1) {
           phase = 'ready';
@@ -511,29 +574,19 @@
       };
 
       if (window.DSH_BRIDGE && window.DSH_BRIDGE.isOnline && window.DSH_BRIDGE.isOnline()) {
-        window.DSH_BRIDGE.launchTask('T1_RELAY', {
-          title: '第 ' + (roundIdx + 1) + ' 轮词语接龙',
-          prompt: '当前句：' + currentText() + ' —— 写一个词（1–6字）接下去！',
-          allow_resubmit: true
-        });
+        window.DSH_BRIDGE.launchTask(activeTaskId, {
+          title: '第 ' + rNum + ' 轮词语接龙',
+          desc: '当前句：' + currentText() + ' —— 写一个词（1–6字）接下去！',
+          kind: 'text',
+          placeholder: '输入你想接的 1 个词语（1–6字）',
+          allow_resubmit: true,
+          auto_lock_prev: true,
+          noBoard: true, requireAck: true
+        }).catch(function(e){phase='idle';lastNote=e.message;draw();});
         return;
       }
 
-      // 无真实后端时的平滑课堂预览回退：约 1.4 秒内陆续收到 9 位同学的词语
-      var sc = SCENARIOS[scIdx];
-      var lastChunk = chunks.length ? chunks[chunks.length - 1] : sc.base;
-      var demoWords = sc.rounds[roundIdx](lastChunk);
-      demoWords.forEach(function (wd, idx) {
-        timers.push(setTimeout(function () {
-          if (phase !== 'collecting') return;
-          submissions.push({ word: wd, who: STU_NAMES[idx] });
-          if (submissions.length >= demoWords.length) {
-            phase = 'ready';
-            lastNote = '9 位同学的词语已全部收齐！点击右侧 <b>「🎲 随机抽一个词续写」</b>（或直接点任意词卡）。';
-          }
-          draw();
-        }, 160 + idx * 135));
-      });
+      phase = 'idle'; lastNote = '请先连接教师课堂，再下发给学生。'; draw();
     }
 
     function spinAndDraw() {
@@ -553,6 +606,7 @@
 
     function reset() {
       clearTimers();
+      gameSeq++;
       roundIdx = 0; phase = 'idle'; chunks = []; submissions = []; spinIdx = -1; winIdx = -1;
       lastNote = '准备好后，点击右侧按钮发起第 1 轮全班词语接龙。';
       draw();
@@ -568,6 +622,8 @@
         if (phase === 'idle') launchRound();
         else if (phase === 'ready') spinAndDraw();
         else if (phase === 'done') reset();
+      } else if (b.dataset.a === 'finish') {
+        finishGame();
       } else if (b.dataset.a === 're') {
         reset();
       } else if (b.dataset.pick != null && phase === 'ready') {
@@ -599,7 +655,7 @@
       '<div class="cut"></div><p class="fnote hint" style="text-align:center"></p>' +
       '<div class="tok-subs" hidden></div></div>' +
       '<div class="fpanel fside"><div class="fbtns"></div>' +
-      '<div class="fbtns"><button type="button" class="fbtn" data-a="toggle">✂️ 切分</button><button type="button" class="fbtn ghost" data-a="collect">📨 收集全班句子</button></div>' +
+      '<div class="fbtns"><button type="button" class="fbtn" data-a="toggle">✂️ 切分</button><button type="button" class="fbtn ghost" data-a="collect">📨 下发切词任务</button></div>' +
       '<div class="fbig" style="font-size:26px"></div>' +
       '<div class="def-box"><b>词元（Token）</b>：语言模型处理文本的最小基本单位。<br>分词器先切块，再查词表编号。<br><b>编号通常在模型预训练前确定</b>；编号大小不代表意思。</div></div></div>');
     var inp = $(f, '.finput'), cut = $(f, '.cut'), tabs = $(f, '.fbtns'), info = $(f, '.fbig'), hint = $(f, '.hint'), toggleBtn = $(f, '[data-a="toggle"]'), subsEl = $(f, '.tok-subs'), collectBtn = $(f, '[data-a="collect"]'), isSplit = false, classSubs = [];
@@ -641,7 +697,7 @@
         logDsh('T3_TOKENIZER', 'teacher:collect_sentences', { lesson: 'L01' });
         window.L01_TOK_PUSH_TEXT = function (text, who) {
           var clean = String(text || '').trim().slice(0, 24); if (!clean) return;
-          classSubs.push({ who: who || ('同学' + (classSubs.length + 1)), text: clean });
+          classSubs.push({ who: '同学 #' + (classSubs.length + 1), text: clean });
           renderSubs();
         };
         window.L01_TOK_SET_SUBS = function (items) {
@@ -649,7 +705,7 @@
           (items || []).forEach(function (it) {
             var txt = (it.payload && (it.payload.text || it.payload.word)) || '';
             var clean = String(txt).trim().slice(0, 24);
-            if (clean) classSubs.push({ who: it.who || '同学', text: clean });
+            if (clean) classSubs.push({ who: '同学 #' + (classSubs.length + 1), text: clean });
           });
           renderSubs();
           collectBtn.textContent = classSubs.length ? '📨 已收 ' + classSubs.length + ' 条' : '📨 等待提交…';
@@ -660,16 +716,11 @@
           window.DSH_BRIDGE.launchTask('T3_TOKENIZER', {
             title: '切料车间：提交一句你想让全班切分的词/句子',
             prompt: '输入你的名字、热梗或短句提交，老师会点上屏带大家一起切分！',
-            pairForm: false
-          });
+            kind: 'text', pairForm: false, noBoard: true, requireAck: true
+          }).catch(function(e){collectBtn.textContent=e.message;});
           return;
         }
-        DEMO_SUBS.forEach(function (item, idx) {
-          setTimeout(function () {
-            classSubs.push(item); renderSubs();
-            if (idx === DEMO_SUBS.length - 1) collectBtn.textContent = '📨 重新收集';
-          }, 180 + idx * 170);
-        });
+        collectBtn.textContent = '请先连接课堂，再下发给学生';
       }
     });
     draw();
@@ -1066,7 +1117,7 @@
             var b = e.target.closest('button'); if (!b) return;
             if (b.dataset.t) { T = +b.dataset.t; cnt = [0, 0, 0]; draw(-1, null); return; }
             var n = +b.dataset.n, last = null;
-            if (!n) cnt = [0, 0, 0]; else { while (n--) last = sample(); logDsh('T4_TEMP_CAMP', 'student:draw', { T: T, counts: cnt.slice() }); }
+            if (!n) cnt = [0, 0, 0]; else { while (n--) last = sample();  }
             draw(last ? last.i : -1, last ? last.r : null);
           });
           draw(-1, null);
@@ -1279,7 +1330,7 @@
       else if (b.dataset.a === 'go') { clearInterval(timer); go(); }
       else if (b.dataset.a === 'auto') {
         clearInterval(timer); var stepsLeft = 6;
-        timer = setInterval(function () { go(); if (--stepsLeft <= 0) { clearInterval(timer); logDsh('T6_GD_RACE', 'student:gd_finish', { eta: eta, steps: n }); } }, 320);
+        timer = setInterval(function () { go(); if (--stepsLeft <= 0) { clearInterval(timer);  } }, 320);
       } else re();
     });
     re();
@@ -1724,60 +1775,294 @@
     ]);
   };
 
-  /* 13 三步图解：同一个他 → 多路收集 → 多层加工。示意而非实测注意力。 */
+  /* 13 加工车间核心：注意力机制 → 多头并行视角 → Transformer 多层积木 */
   F[13] = function (w) {
-    var person = 0, mood = 0, redrawHeads = function() {};
-    var people = ['摄影师', '导演'], rooms = ['漆黑', '明亮'];
-    var colors = ['#ffc46b', '#80a7ff', '#3fe0a0'];
-    function text(x,y,s,size,color,anchor) { return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'middle')+'" style="fill:'+(color||'#eef0f6')+';font-size:'+(size||22)+'px">'+s+'</text>'; }
-    function box(x,y,width,height,color) { return '<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="14" fill="'+color+'12" stroke="'+color+'" stroke-width="2"/>'; }
-    function sentence() { return [people[person], '走进', rooms[mood]+'的房间', '，', '他']; }
-    function row(y) { return sentence().map(function(t,i){ var x=[94,252,440,580,700][i];return (i===4?box(x-40,y-32,80,48,'#ffc46b'):'')+text(x,y,t,i===4?28:24,i===4?'#ffc46b':'#eef0f6');}).join(''); }
-    function note() { return '<p class="fnote">教学比喻：分块、连线为示意；真实的头由训练学出，没有固定的“人物／氛围”岗位。</p>'; }
+    var person = 0, mood = 0;
+    var PEOPLE = ['摄影师', '导演'];
+    var PLACES = [
+      { adj: '漆黑的', place: '房间', tone: '暗光 · 悬疑紧张', next: ['打开了手电筒', '调高了相机感光度', '屏住了呼吸'] },
+      { adj: '明亮的', place: '片场', tone: '明快 · 轻松开拍', next: ['笑着喊了一声开机', '抬手比划着机位', '向剧组挥了挥手'] }
+    ];
+    var redrawTab1 = function () {}, redrawTab2 = function () {}, redrawTab3 = function () {};
+    function tokens() {
+      var pl = PLACES[mood];
+      return [PEOPLE[person], '走进', pl.adj, pl.place, '，', '他'];
+    }
+    function syncAll() { redrawTab1(); redrawTab2(); redrawTab3(); }
+
     makeSubPages(w, [
-      {label:'① 同一个「他」，换了前文呢？', build:function(p,goSub){
-        var revealed=false;
-        var f=put(p,'<div class="fig story-attn"><div class="fbtns"><button class="fbtn ghost" data-change="person">换个人物</button><button class="fbtn ghost" data-change="mood">换个环境</button><button class="fbtn" data-reveal>揭晓线索</button></div><svg viewBox="0 0 840 360" role="img" aria-label="前文人物和环境改变时，他的上下文表示改变"></svg><div class="fbtns"><span class="ftag warm">参数固定 · 前文不同，表示不同</span><button class="fbtn ghost" data-next>看看不同视角 →</button></div>'+note()+'</div>');
-        function draw(){
-          var h=row(52);
-          h+=box(50,112,230,160,colors[0])+text(165,145,'他指谁？',20,colors[0]);
-          // 片场人物：取景框、人物轮廓；文字和图一起给线索。
-          h+='<circle cx="165" cy="183" r="17" fill="#ffc46b"/><path d="M126 227 Q165 190 204 227" fill="none" stroke="#ffc46b" stroke-width="12" stroke-linecap="round"/>';
-          h+=text(165,252,revealed?people[person]:'先猜一猜',23);
-          h+=box(304,112,230,160,colors[1])+text(419,145,'环境带来什么感觉？',18,colors[1]);
-          h+='<rect x="390" y="163" width="58" height="68" rx="4" fill="'+(mood?'#ffdc9d':'#101625')+'" stroke="#80a7ff" stroke-width="3"/><circle cx="438" cy="201" r="3" fill="#80a7ff"/>';
-          h+=text(419,252,revealed?(mood?'可能更轻松':'可能更紧张'):'还有别的可能吗？',20);
-          h+=box(570,128,222,128,colors[2])+text(681,162,'「他」的新表示',22,colors[2]);
-          for(var j=0;j<8;j++)h+='<rect x="'+(598+j*21)+'" y="186" width="15" height="34" rx="3" fill="'+colors[(j+(revealed?person+mood:0))%3]+'" opacity="'+(revealed?(.4+(j*7+person*3+mood*5)%6/10):.25)+'"/>';
-          if(revealed)h+='<path d="M165 285 Q270 330 575 235 M419 285 Q490 320 575 235" fill="none" stroke="#3fe0a0" stroke-width="3"/>';
-          h+=text(420,347,revealed?'字还是「他」，带上的上下文信息变了。':'只看「他」，能知道他是谁、身处怎样的场景吗？',22);
-          $(f,'svg').innerHTML=h;
-          $(f,'[data-reveal]').textContent=revealed?'收起线索':'揭晓线索';
+      /* 页 1：自注意力 — 直接点词看连线权重 + 切换前文看「他」的向量变化 */
+      {
+        label: '① 注意力：这个「他」在看谁？',
+        onShow: function () { redrawTab1(); },
+        build: function (p, goSub) {
+          var focusIdx = 5; // 默认聚焦句尾「他」
+          var WEIGHTS = {
+            0: { 0: 100 },
+            1: { 0: 68, 1: 32 },
+            2: { 1: 35, 2: 65 },
+            3: { 2: 56, 1: 28, 0: 16 },
+            4: { 3: 50, 1: 30, 0: 20 },
+            5: { 0: 56, 2: 24, 3: 12, 1: 8 }
+          };
+          var BASE_VEC = [0.45, 0.30, 0.55, 0.25, 0.50, 0.35, 0.40, 0.30, 0.48, 0.32];
+          var f = put(p, '<div class="fig two">' +
+            '<div class="fpanel tf-stage">' +
+              '<div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">' +
+                  '<span class="flabel" style="margin:0">点击任意词元，看它如何给前文分配注意力权重</span>' +
+                  '<span class="ftag warm tf-focus-tag">当前聚焦：「他」</span>' +
+                '</div>' +
+                '<svg class="tf-arcs" viewBox="0 0 660 104" role="img" aria-label="词元注意力权重连线"></svg>' +
+                '<div class="tf-tok-row"></div>' +
+              '</div>' +
+              '<div class="tf-vec-cmp">' +
+                '<div class="tf-vec-box"><small>原始查表向量（不管前文怎么换，都一样）</small><div class="tf-bars tf-v-raw"></div></div>' +
+                '<div class="tf-arrow-badge">+ 注意力融合 →</div>' +
+                '<div class="tf-vec-box"><small class="tf-v-new-lbl">融合上下文后的新表示</small><div class="tf-bars tf-v-new"></div></div>' +
+              '</div>' +
+              '<div class="tf-next-hint"></div>' +
+            '</div>' +
+            '<div class="fpanel fside" style="gap:11px">' +
+              '<div class="def-box"><b>自注意力（Self-Attention）</b><br>生成时参数固定；但每个词元会回头给前文打分，把最相关的线索按权重融进自己的表示里。</div>' +
+              '<div>' +
+                '<p class="flabel">切换前文人物（看连线与表示变化）</p>' +
+                '<div class="fbtns"><button type="button" class="fbtn ghost" data-per="0">摄影师</button><button type="button" class="fbtn ghost" data-per="1">导演</button></div>' +
+              '</div>' +
+              '<div>' +
+                '<p class="flabel">切换场景氛围</p>' +
+                '<div class="fbtns"><button type="button" class="fbtn ghost" data-md="0">漆黑的房间</button><button type="button" class="fbtn ghost" data-md="1">明亮的片场</button></div>' +
+              '</div>' +
+              '<p class="fnote">💡 直接点击左侧句子里的任意词元，也能观察它的关注对象。</p>' +
+              '<button type="button" class="fbtn" data-go-next="1">下一步：为什么需要「多头」？ →</button>' +
+            '</div></div>');
+
+          function colFor(idx, isMain) {
+            if (isMain || idx === 0) return '#ffc46b';
+            if (idx === 1) return '#80a7ff';
+            return '#3fe0a0';
+          }
+          function draw() {
+            var toks = tokens(), pl = PLACES[mood], wMap = WEIGHTS[focusIdx] || {};
+            var xs = [55, 165, 275, 385, 495, 605];
+            var svg = '<defs><filter id="tfg"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+            var fx = xs[focusIdx];
+            Object.keys(wMap).forEach(function (k) {
+              var i = +k, pct = wMap[k];
+              if (i === focusIdx) return;
+              var tx = xs[i], span = Math.abs(fx - tx);
+              var h = Math.min(82, 26 + span * 0.13);
+              var cy = 100 - h;
+              var mx = (fx + tx) / 2;
+              var col = colFor(i, pct >= 45);
+              var sw = Math.max(1.8, (pct / 100) * 6.5);
+              svg += '<path d="M ' + fx + ' 98 Q ' + mx + ' ' + cy + ' ' + tx + ' 98" fill="none" stroke="' + col + '" stroke-width="' + sw.toFixed(1) + '" stroke-linecap="round" opacity="' + (0.35 + pct / 130).toFixed(2) + '" filter="url(#tfg)"/>';
+              var ly = 100 - h * 0.56;
+              svg += '<rect x="' + (mx - 22) + '" y="' + (ly - 11) + '" width="44" height="20" rx="10" fill="#0d1220" stroke="' + col + '" stroke-width="1.2"/>' +
+                '<text class="mono" x="' + mx + '" y="' + (ly + 3) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + col + '">' + pct + '%</text>';
+            });
+            if (focusIdx === 0) {
+              svg += '<text x="330" y="56" text-anchor="middle" font-size="14" fill="#9097ad">「' + toks[0] + '」在句首，前面没有词元可看，保持自身初始表示</text>';
+            }
+            $(f, '.tf-arcs').innerHTML = svg;
+
+            $(f, '.tf-tok-row').innerHTML = toks.map(function (t, i) {
+              var pct = wMap[i] || 0;
+              var cls = 'tf-tok' + (i === focusIdx ? ' focus' : (pct >= 40 ? ' hit-w' : (pct >= 15 ? ' hit-g' : (pct > 0 ? ' hit-b' : ''))));
+              var sub = i === focusIdx ? '当前词' : (pct > 0 ? ('权重 ' + pct + '%') : (i > focusIdx ? '后文(不可见)' : '—'));
+              return '<button type="button" class="' + cls + '" data-ti="' + i + '"><span>' + t + '</span><small>' + sub + '</small></button>';
+            }).join('');
+
+            $(f, '.tf-focus-tag').textContent = '当前聚焦：「' + toks[focusIdx] + '」';
+
+            $(f, '.tf-v-raw').innerHTML = BASE_VEC.map(function (v) {
+              return '<i style="background:#80a7ff;opacity:' + v.toFixed(2) + '"></i>';
+            }).join('');
+            $(f, '.tf-v-new-lbl').textContent = '融合前文后的「' + toks[focusIdx] + '」（前文一换，这排数字就变）';
+            $(f, '.tf-v-new').innerHTML = BASE_VEC.map(function (v, j) {
+              var shift = (person * 3 + mood * 5 + focusIdx * 2 + j) % 3;
+              var cols = ['#ffc46b', '#80a7ff', '#3fe0a0'];
+              var op = Math.min(0.98, 0.35 + ((j * 7 + person * 11 + mood * 13 + focusIdx * 5) % 10) / 15);
+              return '<i style="background:' + cols[shift] + ';opacity:' + op.toFixed(2) + '"></i>';
+            }).join('');
+
+            if (focusIdx === 5) {
+              $(f, '.tf-next-hint').innerHTML = '「他」融合了 <b>' + PEOPLE[person] + '(56%)</b> + <b>' + pl.adj + pl.place + '(36%)</b> → 句尾接着写，更可能出现：<b>' + pl.next.join(' / ') + '</b>';
+            } else if (focusIdx === 3) {
+              $(f, '.tf-next-hint').innerHTML = '「' + pl.place + '」重点关注修饰词 <b>' + pl.adj + '(56%)</b> 与动作 <b>走进(28%)</b>，知道这是一个「' + pl.tone + '」的空间。';
+            } else {
+              $(f, '.tf-next-hint').innerHTML = '生成式大模型采用<b>因果注意力</b>：每个词只能回头看前面的词，不能偷看后面的词。';
+            }
+
+            [].forEach.call(f.querySelectorAll('[data-per]'), function (b) { b.classList.toggle('on', +b.dataset.per === person); });
+            [].forEach.call(f.querySelectorAll('[data-md]'), function (b) { b.classList.toggle('on', +b.dataset.md === mood); });
+          }
+
+          f.addEventListener('click', function (e) {
+            var b = e.target.closest('button'); if (!b) return;
+            if (b.dataset.ti != null) { focusIdx = +b.dataset.ti; draw(); }
+            else if (b.dataset.per != null) { person = +b.dataset.per; syncAll(); }
+            else if (b.dataset.md != null) { mood = +b.dataset.md; syncAll(); }
+            else if (b.dataset.goNext != null) goSub(+b.dataset.goNext);
+          });
+          redrawTab1 = draw;
+          draw();
         }
-        f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-next')){goSub(1);return;}if(b.dataset.change==='person')person=1-person;else if(b.dataset.change==='mood')mood=1-mood;else revealed=!revealed;draw();});draw();
-      }},
-      {label:'② 多头：同时从几个视角收集线索',onShow:function(){redrawHeads();},build:function(p,goSub){
-        var active=-1;
-        var f=put(p,'<div class="fig story-attn"><div class="fbtns"><button class="fbtn ghost" data-head="0">人物线索</button><button class="fbtn ghost" data-head="1">动作线索</button><button class="fbtn ghost" data-head="2">环境线索</button><button class="fbtn on" data-head="-1">一起看</button></div><svg viewBox="0 0 840 370" role="img" aria-label="他从人物动作环境三路收集线索，再合并更新表示"></svg><div class="fbtns"><span class="ftag ok">多路收集 → 合并信息 → 更新表示</span><button class="fbtn ghost" data-next>再加工一层会怎样？ →</button></div>'+note()+'</div>');
-        function draw(){var h=row(48), labels=['人物线索','动作线索','环境线索'], answers=[people[person],'走进',rooms[mood]+'的房间'];
-          [140,420,700].forEach(function(x,i){var on=active<0||active===i;h+='<g opacity="'+(on?1:.15)+'"><path d="M700 75 Q'+x+' 92 '+x+' 137" fill="none" stroke="'+colors[i]+'" stroke-width="3"/>'+box(x-112,140,224,96,colors[i])+text(x,173,labels[i],20,colors[i])+text(x,210,answers[i],25)+'<path d="M'+x+' 240 Q'+x+' 285 420 300" fill="none" stroke="'+colors[i]+'" stroke-width="4"/></g>';});
-          h+=box(265,300,310,58,'#3fe0a0')+text(420,336,'合并成「他」的新表示',23,'#3fe0a0');$(f,'svg').innerHTML=h;
-          f.querySelectorAll('[data-head]').forEach(function(b){b.classList.toggle('on',+b.dataset.head===active);b.setAttribute('aria-pressed',String(+b.dataset.head===active));});}
-        f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-next'))goSub(2);else if(b.hasAttribute('data-head')){active=+b.dataset.head;draw();}});redrawHeads=draw;draw();
-      }},
-      {label:'③ Transformer：收集，再加工，重复多层',build:function(p){
-        var layer=0;
-        var f=put(p,'<div class="fig story-attn"><div class="tf-story-head"><div><b>每一层，都接着上一层的数字继续加工</b><p class="fnote">仍然是每个词元一排表示；走完整个网络，才预测下一词。</p></div><img src="assets/L01-optimus-prime.jpg" alt="变形金刚擎天柱，仅作同名趣味联想" width="64" height="72"></div><svg viewBox="0 0 840 300" role="img" aria-label="每层由注意力和前馈计算组成，逐层更新词元表示"></svg><div class="fbtns"><button class="fbtn" data-layer>再加工一层</button><button class="fbtn ghost" data-reset>重来</button><a class="fbtn ghost" href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener noreferrer">拓展：真实模型 ↗</a></div><p class="fnote">只画主干，省略残差与归一化；各层参数不同，无固定语义分工。配图：Hasbro，同名联想。</p></div>');
-        function draw(){var h=text(420,32,'第 '+(layer+1)+' 层 · 参数固定，表示继续变化',23,'#ffc46b');
-          h+=box(20,93,160,105,'#80a7ff')+text(100,123,'输入表示',20,'#80a7ff');
-          for(var r=0;r<3;r++)for(var c=0;c<6;c++)h+='<rect x="'+(55+c*16)+'" y="'+(139+r*14)+'" width="11" height="9" rx="2" fill="'+colors[(c*2+r+layer)%3]+'"/>';
-          h+=text(202,155,'→',28)+box(230,78,185,140,'#ffc46b')+text(322,116,'多头注意力',24,'#ffc46b')+text(322,154,'参考前文',20)+text(322,188,'收集线索',20);
-          h+=text(438,155,'→',28)+box(465,78,170,140,'#3fe0a0')+text(550,116,'前馈计算',24,'#3fe0a0')+text(550,154,'加工每个',20)+text(550,188,'位置的数字',20);
-          h+=text(658,155,'→',28)+box(680,93,140,105,'#80a7ff')+text(750,123,'新表示',20,'#80a7ff');
-          for(var rr=0;rr<3;rr++)for(var cc=0;cc<6;cc++)h+='<rect x="'+(704+cc*16)+'" y="'+(139+rr*14)+'" width="11" height="9" rx="2" fill="'+colors[(cc*2+rr+layer+1)%3]+'"/>';
-          h+='<path d="M750 215 L750 255 L100 255 L100 210" fill="none" stroke="#9097ad" stroke-width="2" stroke-dasharray="6 5"/>'+text(420,287,'交给下一层；最后一层之后 → 取句尾表示 → 预测下一词',19,'#9097ad');$(f,'svg').innerHTML=h;}
-        f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;layer=b.hasAttribute('data-reset')?0:(layer+1)%4;draw();});draw();
-      }}
+      },
+
+      /* 页 2：多头注意力 — 多轨并行视角，直接点击切换单头 / 全部并行 */
+      {
+        label: '② 多头注意力：同时派 3 组视角盯前文',
+        onShow: function () { redrawTab2(); },
+        build: function (p, goSub) {
+          var activeHead = -1; // -1 全部并行 | 0 | 1 | 2
+          var f = put(p, '<div class="fig two">' +
+            '<div class="fpanel tf-stage">' +
+              '<div>' +
+                '<p class="flabel" style="margin-bottom:8px">同一句前文里，「他」同时开启 3 组注意力头：</p>' +
+                '<div class="tf-tok-row tf-m-toks"></div>' +
+              '</div>' +
+              '<div class="tf-heads"></div>' +
+              '<div class="tf-merge">' +
+                '<span><b>拼接并融合 3 路线索</b> → 得到「他」的立体上下文表示</span>' +
+                '<div class="tf-merge-strip"><i style="background:#ffc46b"></i><i style="background:#80a7ff"></i><i style="background:#3fe0a0"></i></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="fpanel fside" style="gap:11px">' +
+              '<div class="def-box"><b>为什么 1 个头不够？</b><br>一句话里同时藏着「谁、干了什么、什么氛围」多种线索。<b>多头注意力</b>让模型并行用多套视角同时查找，互不干扰。</div>' +
+              '<div>' +
+                '<p class="flabel">切换查看单个头 / 全部并行</p>' +
+                '<div class="fbtns">' +
+                  '<button type="button" class="fbtn ghost on" data-hd="-1">全部并行 (3 头)</button>' +
+                  '<button type="button" class="fbtn ghost" data-hd="0">Head 1 · 人物</button>' +
+                  '<button type="button" class="fbtn ghost" data-hd="1">Head 2 · 动作</button>' +
+                  '<button type="button" class="fbtn ghost" data-hd="2">Head 3 · 环境</button>' +
+                '</div>' +
+              '</div>' +
+              '<p class="fnote">教学比喻：真实大模型的几十个注意力头由训练自动分工，并非人工指定“人物/环境”岗位。</p>' +
+              '<button type="button" class="fbtn" data-go-next="2">下一步：整栋 Transformer 车间 →</button>' +
+            '</div></div>');
+
+          function draw() {
+            var toks = tokens(), pl = PLACES[mood];
+            var heads = [
+              { id: 0, title: 'Head 1 · 人物视角', sub: '找「他」指代谁', targetIdx: [0], pct: 78, col: '#ffc46b', hitCls: 'hit-w', clue: '主语 = ' + PEOPLE[person] },
+              { id: 1, title: 'Head 2 · 动作视角', sub: '找刚刚发生了什么', targetIdx: [1], pct: 72, col: '#80a7ff', hitCls: 'hit-b', clue: '动作 = 走进空间' },
+              { id: 2, title: 'Head 3 · 环境视角', sub: '找光线与情绪基调', targetIdx: [2, 3], pct: 86, col: '#3fe0a0', hitCls: 'hit-g', clue: pl.tone }
+            ];
+            $(f, '.tf-m-toks').innerHTML = toks.map(function (t, i) {
+              var cls = 'tf-tok', sub = '';
+              if (i === 5) { cls += ' focus'; sub = '查询中心'; }
+              else {
+                heads.forEach(function (hd) {
+                  if ((activeHead < 0 || activeHead === hd.id) && hd.targetIdx.indexOf(i) >= 0) {
+                    cls += ' ' + hd.hitCls;
+                    sub = 'Head ' + (hd.id + 1);
+                  }
+                });
+              }
+              return '<div class="' + cls + '" style="cursor:default"><span>' + t + '</span><small>' + (sub || '—') + '</small></div>';
+            }).join('');
+
+            $(f, '.tf-heads').innerHTML = heads.map(function (hd) {
+              var isOn = activeHead === hd.id, isDim = activeHead >= 0 && !isOn;
+              return '<button type="button" class="tf-head-row' + (isOn ? ' on' : '') + (isDim ? ' dim' : '') + '" data-hd="' + hd.id + '" style="border-color:' + (isOn ? hd.col : '') + '">' +
+                '<div class="tf-head-name"><b style="color:' + hd.col + '">' + hd.title + '</b><small>' + hd.sub + '</small></div>' +
+                '<div class="tf-head-bar"><div class="tf-head-track"><i style="width:' + hd.pct + '%;background:' + hd.col + '"></i></div><span class="mono" style="font-size:12px;color:' + hd.col + '">' + hd.pct + '%</span></div>' +
+                '<div class="tf-head-clue">' + hd.clue + '</div>' +
+              '</button>';
+            }).join('');
+
+            [].forEach.call(f.querySelectorAll('.fside [data-hd]'), function (b) {
+              b.classList.toggle('on', +b.dataset.hd === activeHead);
+            });
+          }
+
+          f.addEventListener('click', function (e) {
+            var b = e.target.closest('button'); if (!b) return;
+            if (b.dataset.hd != null) {
+              var next = +b.dataset.hd;
+              activeHead = (b.classList.contains('tf-head-row') && activeHead === next) ? -1 : next;
+              draw();
+            } else if (b.dataset.goNext != null) {
+              goSub(+b.dataset.goNext);
+            }
+          });
+          redrawTab2 = draw;
+          draw();
+        }
+      },
+
+      /* 页 3：Transformer 多层堆叠 — 可点击的 4 层大楼 + 右侧单层内部积木解剖 */
+      {
+        label: '③ Transformer 积木：多层逐级加工',
+        onShow: function () { redrawTab3(); },
+        build: function (p) {
+          var layerIdx = 0; // 0..3 -> 第 1..4 层
+          var f = put(p, '<div class="fig two">' +
+            '<div class="fpanel tf-stage">' +
+              '<div class="tf-arch">' +
+                '<div class="tf-tower">' +
+                  '<div class="tf-cap top">↑ 输出句尾表示 → ④ 出货车间预测下一词</div>' +
+                  '<div class="tf-tower-list" style="display:flex;flex-direction:column-reverse;gap:7px"></div>' +
+                  '<div class="tf-cap">↑ 输入：② 编码车间查表得到的初始词向量</div>' +
+                '</div>' +
+                '<div class="tf-detail"></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="fpanel fside" style="gap:11px">' +
+              '<div class="tf-trivia">' +
+                '<img src="assets/L01-optimus-prime.jpg" alt="变形金刚擎天柱，同名趣味联想">' +
+                '<div><b>Transformer（同名趣味联想）</b><span>把「多头注意力 + 前馈网络」这套积木向上堆叠 32～100+ 层，就是大模型的核心骨架。</span></div>' +
+              '</div>' +
+              '<div class="def-box"><b>逐层提炼，参数各不相同</b><br>每一层都接着上一层算出的数字继续加工；走完顶层后，只取句尾表示预测下一词。</div>' +
+              '<div class="fbtns">' +
+                '<button type="button" class="fbtn" data-a="next">▶ 进入第 2 层</button>' +
+                '<button type="button" class="fbtn ghost" data-a="reset">↺ 第 1 层</button>' +
+              '</div>' +
+              '<a class="fbtn ghost" href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener noreferrer" style="text-align:center;text-decoration:none">拓展：在真实 GPT-2 里看 Transformer ↗</a>' +
+              '<p class="fnote">图中展示核心主干（省略归一化细节）；各层无固定语义分工，此处为教学示意。</p>' +
+            '</div></div>');
+
+          function draw() {
+            var pl = PLACES[mood], who = PEOPLE[person];
+            var layers = [
+              { n: 1, tag: '局部搭配', attn: '发现「' + pl.adj + '」修饰「' + pl.place + '」，「' + who + '」发出「走进」动作。', ffn: '整理基本词组边界，更新每个位置的初步特征。', state: '已识别局部词组结构' },
+              { n: 2, tag: '指代对齐', attn: '把句尾的「他」跨词连接回句首的「' + who + '」。', ffn: '把「' + who + '」的职业与习惯特征写入「他」的向量。', state: '已明确「他 = ' + who + '」' },
+              { n: 3, tag: '氛围融合', attn: '同时把「' + pl.adj + pl.place + '」的光线与情绪融进「他」。', ffn: '综合人物身份与环境氛围，收束剧情走向。', state: '已融合「' + pl.tone + '」画面感' },
+              { n: 4, tag: '准备预测', attn: '汇总整句所有关键线索到最后一个词元「他」上。', ffn: '输出最终句尾表示，送往 ④ 出货车间打分抽词。', state: '高概率预测下一词：' + pl.next[0] }
+            ];
+            var cur = layers[layerIdx];
+
+            $(f, '.tf-tower-list').innerHTML = layers.map(function (ly, idx) {
+              return '<button type="button" class="tf-blk-btn' + (idx === layerIdx ? ' on' : '') + '" data-ly="' + idx + '">' +
+                '<b>第 ' + ly.n + ' 层 Block</b><small>' + ly.tag + '</small></button>';
+            }).join('');
+
+            $(f, '.tf-detail').innerHTML =
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+                '<b style="font-size:16px;color:var(--warm)">第 ' + cur.n + ' 层内部 · Transformer Block</b>' +
+                '<span class="ftag warm">第 ' + cur.n + ' / 4 层</span>' +
+              '</div>' +
+              '<div class="tf-step-card" style="--c:#ffc46b"><b>① 多头注意力（词与词开会交流）</b><p>' + cur.attn + '</p></div>' +
+              '<div class="tf-conn">↓ 残差相加（保留原信息 + 叠加新线索）</div>' +
+              '<div class="tf-step-card" style="--c:#3fe0a0"><b>② 前馈网络 FFN（每个词独立消化思考）</b><p>' + cur.ffn + '</p></div>' +
+              '<div class="tf-next-hint" style="margin-top:2px">本层结束时「他」的状态：<b>' + cur.state + '</b></div>';
+
+            var nextBtn = $(f, '[data-a="next"]');
+            nextBtn.textContent = layerIdx < 3 ? ('▶ 进入第 ' + (layerIdx + 2) + ' 层') : '↻ 回到第 1 层重看';
+          }
+
+          f.addEventListener('click', function (e) {
+            var b = e.target.closest('button'); if (!b) return;
+            if (b.dataset.ly != null) { layerIdx = +b.dataset.ly; draw(); }
+            else if (b.dataset.a === 'next') { layerIdx = (layerIdx + 1) % 4; draw(); }
+            else if (b.dataset.a === 'reset') { layerIdx = 0; draw(); }
+          });
+          redrawTab3 = draw;
+          draw();
+        }
+      }
     ]);
   };
 

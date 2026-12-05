@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>未来导演计划 · 真实微型 Transformer 训练工坊</title>
+<style>
+  :root {
+    --bg: #0a0c12;
+    --panel: #131724;
+    --panel2: #191f30;
+    --line: rgba(255,255,255,.11);
+    --fg: #eef1f8;
+    --muted: #8f98b2;
+    --warm: #ffc46b;
+    --g: #3fe0a0;
+    --b: #7fa6ff;
+    --v: #b497ff;
+    --r: #ff5b6e;
+    --sans: "Noto Sans SC", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: radial-gradient(1200px 600px at 15% -10%, rgba(127,166,255,.11), transparent 60%), radial-gradient(900px 500px at 88% 0%, rgba(255,196,107,.09), transparent 55%), var(--bg); color: var(--fg); font-family: var(--sans); min-height: 100vh; }
+
+  .shell { max-width: 1400px; margin: 0 auto; padding: 16px 20px 26px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* 顶部栏 */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #ffc46b, #ff8f3f); color: #0a0c12; display: grid; place-items: center; font-weight: 900; font-size: 18px; box-shadow: 0 6px 20px rgba(255,196,107,.25); }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: .01em; }
+  .brand small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: rgba(63,224,160,.12); color: var(--g); border: 1px solid rgba(63,224,160,.3); }
+  .back-link { text-decoration: none; font-size: 13px; font-weight: 700; color: var(--fg); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); transition: .2s; }
+  .back-link:hover { border-color: var(--warm); color: var(--warm); }
+
+  /* 4 大高惊艳实验室切换条 */
+  .lab-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .lab-card { text-align: left; padding: 11px 14px; border-radius: 14px; background: var(--panel); border: 1.5px solid var(--line); color: var(--fg); cursor: pointer; transition: all .2s; display: flex; flex-direction: column; gap: 4px; }
+  .lab-card:hover { border-color: rgba(255,196,107,.5); transform: translateY(-1px); }
+  .lab-card.on { background: linear-gradient(135deg, rgba(255,196,107,.15), rgba(19,23,36,.95)); border-color: var(--warm); box-shadow: 0 8px 24px rgba(255,196,107,.1); }
+  .lab-card b { font-size: 14.5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .lab-card .tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--warm); font-weight: 700; }
+  .lab-card span { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  /* 主三栏工作台 */
+  .grid { display: grid; grid-template-columns: 310px minmax(0, 1.35fr) 355px; gap: 14px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 15px 16px; display: flex; flex-direction: column; gap: 11px; }
+  .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .lbl { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; margin: 0; }
+
+  /* 按钮与输入 */
+  .btn { font: 700 13.5px/1 var(--sans); padding: 9px 14px; border-radius: 999px; border: 1px solid var(--warm); background: var(--warm); color: #0a0c12; cursor: pointer; transition: .18s; white-space: nowrap; }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: none; color: var(--fg); border-color: rgba(255,255,255,.2); }
+  .btn.ghost:hover:not(:disabled) { border-color: var(--warm); color: var(--warm); }
+  .btn.ghost.on { border-color: var(--warm); color: var(--warm); background: rgba(255,196,107,.12); }
+  .btn.green { background: rgba(63,224,160,.16); color: var(--g); border-color: rgba(63,224,160,.5); }
+  .btn.green:hover:not(:disabled) { background: var(--g); color: #05140e; }
+  .btn.sm { padding: 6px 11px; font-size: 12px; }
+  .btns { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+
+  textarea.data-ta { width: 100%; height: 158px; resize: vertical; background: #090b11; border: 1.5px solid rgba(255,255,255,.14); border-radius: 12px; padding: 10px 12px; color: var(--fg); font: 500 13px/1.6 var(--mono), var(--sans); }
+  textarea.data-ta:focus, input.inp:focus { outline: none; border-color: var(--warm); }
+  input.inp { width: 100%; background: #090b11; border: 1.5px solid rgba(255,255,255,.15); border-radius: 10px; padding: 8px 11px; color: var(--fg); font: 600 14px/1.3 var(--sans); }
+  input[type=range] { width: 100%; accent-color: var(--warm); cursor: pointer; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stat-box { background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07); border-radius: 10px; padding: 7px 9px; }
+  .stat-box small { display: block; font-size: 11px; color: var(--muted); }
+  .stat-box b { font: 800 15px/1.2 var(--mono); color: var(--fg); }
+
+  .cfg-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); }
+  .cfg-row b { color: var(--warm); font-family: var(--mono); }
+
+  .big-loss { display: flex; align-items: baseline; justify-content: space-between; background: linear-gradient(135deg, rgba(255,196,107,.1), rgba(15,18,28,.8)); border: 1px solid rgba(255,196,107,.3); border-radius: 14px; padding: 10px 14px; }
+  .big-loss .num { font: 900 32px/1 var(--mono); color: var(--warm); }
+  .big-loss .step { font: 700 12.5px/1.3 var(--mono); color: var(--muted); text-align: right; }
+
+  .ticker { background: #090b11; border: 1px solid rgba(255,196,107,.25); border-radius: 10px; padding: 8px 11px; font-size: 12.5px; color: var(--fg); line-height: 1.5; min-height: 40px; }
+  .ticker b { color: var(--warm); }
+  .ticker em { font-style: normal; background: var(--g); color: #06150e; font-weight: 800; padding: 1px 6px; border-radius: 5px; margin: 0 3px; }
+
+  /* 中栏：4 维透视面板 */
+  .mid-top { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .subcard { background: #0b0e16; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .subcard svg { width: 100%; height: auto; display: block; }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab { font: 700 12.5px/1 var(--sans); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--muted); cursor: pointer; }
+  .tab.on { background: var(--warm); border-color: var(--warm); color: #0a0c12; }
+
+  /* 真实注意力 X 光 */
+  .attn-toks { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+  .at-chip { font: 700 14px/1 var(--sans); padding: 7px 10px; border-radius: 9px; background: var(--panel2); border: 1.5px solid rgba(255,255,255,.14); color: var(--fg); cursor: pointer; transition: .15s; }
+  .at-chip.focus { background: var(--g); border-color: var(--g); color: #05140e; }
+  .at-chip.hot { border-color: var(--warm); background: rgba(255,196,107,.22); color: var(--warm); }
+  .at-chip.playing { box-shadow: 0 0 0 3px rgba(63,224,160,.45); transform: scale(1.08); }
+
+  /* 32 颗真实旋钮 + 三阶段快照 */
+  .knob-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .knob-dot { aspect-ratio: 1; border-radius: 50%; background: #151a28; border: 1.5px solid rgba(255,255,255,.14); position: relative; transition: border-color .2s, background .2s; }
+  .knob-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 42%; background: var(--warm); transform-origin: 50% 0%; transform: translate(-50%, 0) rotate(var(--a, 0deg)); transition: transform .22s; }
+  .snaps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .snap { background: #111522; border: 1px solid rgba(255,255,255,.09); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; line-height: 1.5; color: var(--fg); word-break: break-all; }
+  .snap small { display: block; font: 700 11px/1.2 var(--mono); color: var(--muted); margin-bottom: 4px; }
+
+  /* 实时代码与运行终端 */
+  .code-box { background: #070a11; border: 1px solid rgba(255,255,255,.11); border-radius: 11px; padding: 8px 10px; font: 500 11.5px/1.6 var(--mono); color: #dbe3f5; overflow-x: auto; }
+  .code-ln { display: flex; gap: 8px; padding: 1px 5px; border-radius: 5px; white-space: pre-wrap; word-break: break-all; }
+  .code-ln.run { background: rgba(63,224,160,.14); box-shadow: inset 3px 0 0 #3fe0a0; }
+  .code-ln .no { color: #54607d; user-select: none; min-width: 14px; text-align: right; flex-shrink: 0; }
+  .code-ln .fn { color: #7fa6ff; } .code-ln .cm { color: #ffc46b; }
+  .term-box { background: #05070c; border: 1px solid rgba(63,224,160,.24); border-radius: 10px; padding: 7px 10px; font: 500 11.5px/1.55 var(--mono); color: #9ee8ca; height: 84px; overflow-y: auto; margin-top: 7px; }
+  .term-box .dim { color: #6c7a96; } .term-box .ok { color: #3fe0a0; font-weight: 700; }
+
+  /* 右栏：创意输出与逐词步进 */
+  .out-list { display: flex; flex-direction: column; gap: 7px; max-height: 270px; overflow: auto; padding-right: 2px; }
+  .out-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0c0f18; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 9px 11px; cursor: pointer; transition: .15s; }
+  .out-item:hover, .out-item.sel { border-color: var(--warm); background: rgba(255,196,107,.08); }
+  .out-txt { font: 700 15px/1.35 var(--sans); color: var(--fg); word-break: break-all; }
+  .out-txt.mono { font-family: var(--mono); font-size: 13px; }
+  .badge { font: 700 11px/1 var(--sans); padding: 4px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+  .badge.new { background: rgba(63,224,160,.16); color: var(--g); }
+  .badge.old { background: rgba(255,196,107,.16); color: var(--warm); }
+
+  /* Top-5 概率条 */
+  .prob-box { background: #0b0e16; border: 1px solid rgba(255,255,255,.09); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .step-str { font: 700 16px/1.4 var(--sans); color: var(--warm); min-height: 24px; word-break: break-all; }
+  .p-row { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; font-size: 12.5px; }
+  .p-tok { font-weight: 800; text-align: center; background: rgba(255,255,255,.07); border-radius: 6px; padding: 3px 4px; font-family: var(--mono); }
+  .p-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; }
+  .p-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ffc46b, #ff9642); transition: width .2s; }
+  .p-row:first-child .p-fill { background: linear-gradient(90deg, #3fe0a0, #23b982); }
+  .p-pct { text-align: right; font-family: var(--mono); color: var(--muted); }
+
+  .tip-box { background: rgba(127,166,255,.09); border-left: 3px solid var(--b); border-radius: 0 10px 10px 0; padding: 9px 11px; font-size: 12.5px; line-height: 1.55; color: #cfd8f0; }
+  .tip-box b { color: var(--fg); }
+
+  @media (max-width: 1080px) {
+    .lab-bar { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+    .mid-top { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- 顶部栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">G</div>
+      <div>
+        <h1>真实微型 Transformer 训练工坊</h1>
+        <small>未来导演计划 · 每位同学的电脑都能从 0 训练一颗真正的 GPT（嵌入 + 多头自注意力 + 反向传播 + AdamW）</small>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill" id="arch-pill">真实因果 Transformer · 零安装本地运行</span>
+      <a class="back-link" href="L01-%E6%A0%B7%E5%BC%A0-%E5%B7%A5%E5%8E%82%E5%9C%B0%E5%9B%BE.html">← 返回大模型工厂地图</a>
+    </div>
+  </header>
+
+  <!-- 4 大高惊艳度实验室切换 -->
+  <section class="lab-bar" id="lab-bar">
+    <button type="button" class="lab-card on" data-lab="movies">
+      <b>🎬 电影片名发明机 <span class="tag">原创涌现</span></b>
+      <span>喂进 72 部经典意象片名，看模型凭空发明出训练集里从未有过的全新大片名！</span>
+    </button>
+    <button type="button" class="lab-card" data-lab="melody">
+      <b>🎵 电影配乐作曲机 <span class="tag">能听见变化</span></b>
+      <span>音符也是 Token！同一套 Transformer，10 秒内从刺耳乱音学会谱写电影感旋律并现场弹奏！</span>
+    </button>
+    <button type="button" class="lab-card" data-lab="names">
+      <b>🌌 角色 / 同学起名机 <span class="tag">Karpathy 经典</span></b>
+      <span>喂进角色名或全班同学姓名，让模型发明“班里第 31 位隐藏同学”的全新名字！</span>
+    </button>
+    <button type="button" class="lab-card" data-lab="custom">
+      <b>✍️ 自由语料沙盒 <span class="tag">支持导入 .txt</span></b>
+      <span>粘贴电影台词、周杰伦歌词或任意文本（一行一句），亲手训出专属风格小模型！</span>
+    </button>
+  </section>
+
+  <!-- 三栏工作台 -->
+  <main class="grid">
+    <!-- 左栏：原料 + 超参数 + 训练控制 -->
+    <section class="card">
+      <div class="hd">
+        <p class="lbl">① 训练原料与模型配置</p>
+        <label class="btn ghost sm" style="cursor:pointer">📂 导入 .txt<input type="file" id="file-in" accept=".txt,.md" style="display:none"></label>
+      </div>
+      <textarea class="data-ta" id="data-ta" spellcheck="false" aria-label="训练数据集（一行一条）"></textarea>
+      <div class="stat-row">
+        <div class="stat-box"><small>训练样本</small><b id="st-lines">—</b></div>
+        <div class="stat-box"><small>词表大小 V</small><b id="st-vocab">—</b></div>
+        <div class="stat-box"><small>真实参数旋钮</small><b id="st-params" style="color:var(--warm)">—</b></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:9px">
+        <div class="cfg-row">
+          <span>Transformer 层数</span>
+          <div class="btns">
+            <button type="button" class="btn ghost sm on" data-layers="1">1 层 · 极速</button>
+            <button type="button" class="btn ghost sm" data-layers="2">2 层 · 更深</button>
+          </div>
+        </div>
+        <div class="cfg-row">
+          <span>学习率 η（试调大看震荡）</span>
+          <b id="lr-val">0.016</b>
+        </div>
+        <input type="range" id="lr-range" min="0.004" max="0.060" step="0.002" value="0.016" aria-label="学习率">
+        <div style="font-size:11.5px;color:var(--muted);line-height:1.45">💡 <b>温度 T</b> 属于「生成阶段」（见右侧生成区），不参与左侧训练。</div>
+      </div>
+
+      <div class="big-loss">
+        <div>
+          <p class="lbl" style="margin-bottom:3px">当前交叉熵损失 L</p>
+          <div class="num" id="loss-num">—</div>
+        </div>
+        <div class="step" id="step-txt">第 0 / 450 步<br>待训练（随机参数）</div>
+      </div>
+
+      <div class="btns">
+        <button type="button" class="btn" id="btn-train">▶ 开始训练</button>
+        <button type="button" class="btn ghost" id="btn-step">单步透视</button>
+        <button type="button" class="btn ghost" id="btn-reset">↺ 重置</button>
+      </div>
+
+      <div class="ticker" id="ticker">
+        点击 <b>▶ 开始训练</b>，看这颗真正的 Transformer 如何一步步压低损失、学会规律。
+      </div>
+    </section>
+
+    <!-- 中栏：大脑 X 光透视台 -->
+    <section class="card">
+      <div class="hd">
+        <p class="lbl">② Transformer 大脑实时 X 光透视</p>
+        <span style="font-size:12px;color:var(--muted)">所有图表均为真实张量与梯度计算结果</span>
+      </div>
+
+      <!-- 顶部双图：损失曲线 + 真实 2D 词向量星图 -->
+      <div class="mid-top">
+        <div class="subcard">
+          <div class="hd">
+            <p class="lbl">损失下降曲线（对答案评分）</p>
+            <span id="loss-delta" style="font:700 11.5px var(--mono);color:var(--g)"></span>
+          </div>
+          <svg id="loss-svg" viewBox="0 0 340 165" role="img" aria-label="实时损失曲线"></svg>
+        </div>
+        <div class="subcard">
+          <div class="hd">
+            <p class="lbl">实时 2D 词向量星图（PCA）</p>
+            <span style="font-size:11px;color:var(--muted)">相似 Token 逐渐靠拢</span>
+          </div>
+          <svg id="emb-svg" viewBox="0 0 340 165" role="img" aria-label="实时词向量二维分布"></svg>
+        </div>
+      </div>
+
+      <!-- 底部透视切换：真实多头注意力 X 光 vs 32 颗旋钮与三阶段成长 -->
+      <div class="subcard">
+        <div class="hd">
+          <div class="tabs">
+            <button type="button" class="tab on" data-xtab="attn">③ 真实多头注意力 X 光</button>
+            <button type="button" class="tab" data-xtab="knobs">④ 参数旋钮 &amp; 三阶段成长</button>
+            <button type="button" class="tab" data-xtab="code">&lt;/&gt; 实时代码与运行终端</button>
+          </div>
+          <div class="btns" id="head-btns">
+            <button type="button" class="btn ghost sm on" data-head="0">头 1</button>
+            <button type="button" class="btn ghost sm" data-head="1">头 2</button>
+          </div>
+        </div>
+
+        <div id="pane-attn">
+          <svg id="attn-svg" viewBox="0 0 680 158" role="img" aria-label="真实多头自注意力连线图"></svg>
+          <div class="attn-toks" id="attn-toks" style="margin-top:6px"></div>
+          <p id="attn-desc" style="margin:7px 0 0;font-size:12px;color:var(--muted);text-align:center">点击上方任意一个生成的 Token，实时透视模型生成它时「回头看」了前面哪几个词。</p>
+        </div>
+
+        <div id="pane-knobs" hidden>
+          <p class="lbl" style="margin-bottom:6px">抽样 32 颗真实权重旋钮（来自注意力 Q/K/V 与前馈网络，随训练实时转动）</p>
+          <div class="knob-grid" id="knob-grid"></div>
+          <div class="snaps" id="snaps"></div>
+        </div>
+
+        <div id="pane-code" hidden>
+          <div class="code-box" id="studio-code"></div>
+          <div class="term-box" id="studio-term"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右栏：当场试玩 + 创新度检验 + 逐词概率透视 -->
+    <section class="card">
+      <div class="hd">
+        <p class="lbl">③ 当场试玩与创新度检验</p>
+        <span id="novel-rate" style="font:700 11.5px var(--mono);color:var(--g)"></span>
+      </div>
+
+      <div style="display:flex;gap:7px">
+        <input class="inp" id="seed-in" placeholder="可选开头（留空随机创作）">
+        <button type="button" class="btn" id="btn-gen">✨ 生成 6 个</button>
+      </div>
+
+      <div class="cfg-row">
+        <span>出货温度 T（稳妥 ⇄ 脑洞）</span>
+        <b id="temp-val">1.00</b>
+      </div>
+      <input type="range" id="temp-range" min="0.25" max="1.60" step="0.05" value="1.00" aria-label="生成温度">
+
+      <div class="out-list" id="out-list"></div>
+
+      <!-- 逐词步进生成 + Top-5 概率条 -->
+      <div class="prob-box">
+        <div class="hd">
+          <p class="lbl">逐 Token 步进生成 · 看 Top-5 候选概率</p>
+          <div class="btns">
+            <button type="button" class="btn green sm" id="btn-next-tok">+ 接 1 块</button>
+            <button type="button" class="btn ghost sm" id="btn-clear-tok">清空</button>
+          </div>
+        </div>
+        <div class="step-str" id="step-str">（点击「+ 接 1 块」，亲眼看模型一个词一个词往后吐）</div>
+        <div id="prob-bars"></div>
+      </div>
+
+      <div class="tip-box" id="tip-box">
+        <b>推荐体验顺序：</b>先别训练，点一次「✨ 生成 6 个」感受随机乱码；再点左侧「▶ 开始训练」（约 3 秒）；训完再生成并调高低温度，观察<b>「✨ 全新原创」</b>如何涌现！
+      </div>
+      <div style="margin-top:10px;padding:12px;border-radius:12px;border:1px solid rgba(255,196,107,.28);background:rgba(255,196,107,.06)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <span style="font:700 12.5px/1 var(--sans);color:var(--warm)">🚀 一键提交到课堂展厅</span>
+          <span id="dsh-pub-status" style="font-size:11.5px;color:var(--muted)">自动附带选中样本与当前 Loss</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+          <input class="inp" id="pub-name" placeholder="给模型起个片名，如《午夜霓虹》">
+          <input class="inp" id="pub-slogan" placeholder="一句话 Slogan / 风格">
+        </div>
+        <button type="button" class="btn" id="btn-dsh-submit" style="width:100%">提交模型与样本到课堂</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="assets/dsh-bridge.js?v=five1"></script>
+<script src="assets/micro-gpt.js?v=1.1"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ==================== 4 大高惊艳教学数据集 ==================== */
+  var LABS = {
+    movies: {
+      name: '🎬 电影片名发明机',
+      mode: 'char', // 按单字切分（适合片名/短词）
+      sep: '',
+      maxGen: 7,
+      defaultSeed: '',
+      seedHint: '可选开头字（如：星、光、雨、夜）',
+      lr: 0.015,
+      maxSteps: 160,
+      tip: '<b>观察重点：</b>训练前全是乱字；训练 3 秒后，模型学会了四字电影片名的意象搭配，能凭空发明出训练集里<b>从未出现过</b>的新片名（标绿「✨ 全新原创」）。调低温 T=0.35 看它如何退化成背书！',
+      data: [
+        '星际穿越','盗梦空间','银翼杀手','重庆森林','花样年华','星港回声','深海电台','时光旅人',
+        '云端之上','暗夜骑士','白日梦想','未来水界','深空列车','月光车站','时间灰烬','银色海岸',
+        '无尽夏日','落日剧场','失落星河','沉默证人','最后胶片','银河漫游','雨夜片场','光年之外',
+        '时间尽头','星海旅人','梦境边缘','霓虹雨夜','深海星光','暗夜剧场','未来回声','云端车站',
+        '时光电台','银河列车','月光海岸','落日森林','星际漫游','白日星河','深空回声','霓虹森林',
+        '最后旅人','雨夜车站','光年列车','梦境森林','失落电台','银色星河','暗夜海岸','未来剧场',
+        '无尽星海','时光胶片','星港列车','深海剧场','云端旅人','落日电台','月光片场','时间森林',
+        '银河海岸','雨夜星光','梦境车站','最后回声','银翼列车','白日海岸','深空剧场','光年回声',
+        '霓虹车站','失落片场','暗夜旅人','未来星河','无尽雨夜','星际电台','时光森林','云端片场'
+      ].join('\n')
+    },
+    melody: {
+      name: '🎵 电影配乐作曲机',
+      mode: 'space', // 按空格切分（每个音符就是一个 Token！）
+      sep: ' ',
+      maxGen: 13,
+      defaultSeed: '',
+      seedHint: '可选开头音符（如：E4 G4 或 C5 G4）',
+      lr: 0.014,
+      maxSteps: 180,
+      tip: '<b>经典旋律训练集：</b>已内置《菊次郎的夏天》《星际穿越》《千与千寻》《天空之城》《卡农》等电影感旋律动机！先在<b>未训练时</b>点生成并点 <b>▶ 试听</b>（刺耳乱音），训练 3 秒后再试听，亲耳听见它学会谱写经典配乐！',
+      data: [
+        'C4 D4 E4 G4 E4 D4 E4 G4 A4 G4 E4 —',
+        'E4 G4 A4 C5 A4 G4 E4 D4 E4 G4 E4 —',
+        'C5 B4 A4 G4 F4 E4 F4 G4 C5 — — —',
+        'E4 G4 C5 B4 A4 G4 E4 G4 A4 G4 E4 —',
+        'A4 E5 A4 E5 B4 E5 B4 E5 C5 E5 C5 E5',
+        'A4 E5 B4 E5 C5 E5 D5 E5 C5 B4 A4 —',
+        'G4 A4 C5 B4 A4 G4 E4 D4 E4 G4 A4 —',
+        'E4 A4 B4 C5 B4 C5 E5 B4 — E4 A4 —',
+        'A4 G4 A4 C5 G4 — E4 F4 E4 F4 C5 E4',
+        'C5 B4 A4 B4 C5 E5 D5 C5 B4 A4 G4 —',
+        'E5 D5 C5 B4 A4 G4 A4 B4 C5 — — —',
+        'C5 G4 A4 E4 F4 C4 F4 G4 C5 G4 A4 E4',
+        'G4 C5 B4 A4 G4 E4 D4 E4 G4 A4 G4 —',
+        'E4 G4 A4 B4 C5 B4 A4 G4 E4 D4 C4 —',
+        'A4 C5 D5 E5 D5 C5 A4 G4 E4 G4 A4 —',
+        'G4 E4 G4 A4 C5 B4 A4 G4 E4 D4 E4 —',
+        'C4 E4 G4 C5 B4 A4 G4 E4 D4 E4 G4 —',
+        'D4 E4 G4 A4 C5 D5 C5 A4 G4 E4 D4 —',
+        'E4 G4 B4 A4 G4 E4 D4 E4 G4 A4 G4 —',
+        'C5 A4 G4 E4 G4 A4 C5 D5 E5 D5 C5 —',
+        'G4 A4 B4 C5 D5 C5 B4 A4 G4 E4 G4 —',
+        'E4 D4 C4 D4 E4 G4 A4 C5 B4 A4 G4 —',
+        'A4 G4 E4 G4 A4 C5 D5 C5 A4 G4 E4 —',
+        'C5 D5 E5 G5 E5 D5 C5 A4 G4 E4 G4 —'
+      ].join('\n')
+    },
+    names: {
+      name: '🌌 科幻角色 / 同学起名机',
+      mode: 'char',
+      sep: '',
+      maxGen: 5,
+      defaultSeed: '',
+      seedHint: '可选姓氏（如：林、沈、陆、星）',
+      lr: 0.018,
+      maxSteps: 400,
+      tip: '<b>课堂爆笑玩法：</b>致敬 Karpathy 的 microgpt 经典实验！把左侧角色名换成<b>全班 30 位同学的真实姓名</b>（一行一个），训练 3 秒，让 AI 发明“班里第 31 位隐藏同学”的名字！',
+      data: [
+        '林夏','林深','林星河','林知遥','林予安','林景行','林初霁','林听风',
+        '沈砚','沈知行','沈清秋','沈星野','沈见微','沈望舒','沈辞镜','沈归舟',
+        '陆离','陆星沉','陆见深','陆明川','陆时安','陆清让','陆云起','陆南风',
+        '苏禾','苏晚照','苏念初','苏青崖','苏星眠','苏知意','苏予白','苏听澜',
+        '顾北','顾清晏','顾星河','顾时序','顾景明','顾长风','顾知南','顾云深',
+        '江屿','江晚吟','江明澈','江知夏','江星落','江临风','江清辞','江予怀',
+        '陈默','陈星野','陈知微','陈听白','陈清和','陈景川','陈时安','陈望秋',
+        '许知言','许星眠','许清朗','许晚风','许南乔','许初白','许见川','许归尘'
+      ].join('\n')
+    },
+    custom: {
+      name: '✍️ 自由语料沙盒',
+      mode: 'char',
+      sep: '',
+      maxGen: 15,
+      defaultSeed: '雨夜里',
+      seedHint: '输入开头字（如：雨夜里、放学后）',
+      lr: 0.016,
+      maxSteps: 460,
+      tip: '<b>自由创造：</b>直接把你喜欢的电影独白、周杰伦歌词或班级段子粘进左侧（建议一行一句，20–80 行效果最好），也可以点「📂 导入 .txt」，立刻训练属于你的专属风格 Transformer！',
+      data: [
+        '雨夜里，他推开一扇旧门。',
+        '雨夜里，她走进安静车站。',
+        '雨夜里，霓虹照亮了玻璃。',
+        '雨夜里，胶片转过二十格。',
+        '雨夜里，她看向远方镜头。',
+        '雨夜里，风吹过空荡片场。',
+        '放学后，晚霞铺满了操场。',
+        '放学后，我们背相机上天台。',
+        '放学后，投影仪还微微发亮。',
+        '放学后，风吹过安静的走廊。',
+        '放学后，单车停在球场旁边。',
+        '放学后，夕阳拉长了影子。',
+        '星港里，休眠舱缓缓打开。',
+        '星港里，雷达截获微弱脉冲。',
+        '星港里，信号在三秒后中断。',
+        '星港里，飞船进入静默模式。',
+        '星港里，窗外亮起蓝色星光。',
+        '星港里，航线正在重新校准。',
+        '雨夜里，钟声停在九点一分。',
+        '放学后，胶片留住那个夏天。',
+        '星港里，灯光照亮空白航图。',
+        '雨夜里，旧票夹在日记之间。'
+      ].join('\n')
+    }
+  };
+
+  /* ==================== Web Audio 电影电钢播放器（给配乐实验室用！） ==================== */
+  var NOTE_FREQ = {
+    'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00,
+    'A4': 440.00, 'B4': 493.88, 'C5': 523.25, 'D5': 587.33, 'E5': 659.25,
+    'F5': 698.46, 'G5': 783.99, 'A5': 880.00
+  };
+  var audioCtx = null, playTimers = [];
+  function stopAudio() {
+    playTimers.forEach(clearTimeout);
+    playTimers = [];
+  }
+  function playNote(freq, dur) {
+    if (!freq) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var now = audioCtx.currentTime;
+    var osc1 = audioCtx.createOscillator(), osc2 = audioCtx.createOscillator();
+    var gain = audioCtx.createGain(), filt = audioCtx.createBiquadFilter();
+    osc1.type = 'triangle'; osc2.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.frequency.setValueAtTime(freq * 2, now);
+    filt.type = 'lowpass'; filt.frequency.setValueAtTime(1900, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.18, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    osc1.connect(filt); osc2.connect(filt); filt.connect(gain); gain.connect(audioCtx.destination);
+    osc1.start(now); osc2.start(now);
+    osc1.stop(now + dur + 0.04); osc2.stop(now + dur + 0.04);
+  }
+  function playMelody(tokens, onStep) {
+    stopAudio();
+    var tempoMs = 285;
+    tokens.forEach(function (tk, i) {
+      var id = setTimeout(function () {
+        if (NOTE_FREQ[tk]) playNote(NOTE_FREQ[tk], 0.55);
+        if (onStep) onStep(i);
+      }, i * tempoMs);
+      playTimers.push(id);
+    });
+    playTimers.push(setTimeout(function () { if (onStep) onStep(-1); }, tokens.length * tempoMs + 180));
+  }
+
+  /* ==================== 全局状态 ==================== */
+  var curLabKey = 'movies';
+  var nLayers = 1;
+  var modelRaw = '', model = null, trainSeqs = [], trainSet = new Set(), rawLines = [];
+  var running = false, raf = 0, stepNo = 0, maxSteps = 420;
+  var lossHist = [], snaps = [null, null, null];
+  var generatedItems = [], selectedGenIdx = 0;
+  var attnFocusPos = 0, attnHead = 0;
+  var stepIds = [0], stepLastTrace = null;
+  var codeLine = 0, termLines = [], lastCodeInfo = { pre: '—', tgt: '—', prob: '—', loss: '—' }, trainT0 = 0;
+
+  function addTerm(html) { termLines.push('<div>' + html + '</div>'); }
+  function renderCodeAndTerm() {
+    if (!model) return;
+    var lr = (+$('lr-range').value).toFixed(3);
+    var ln = function (n, h) { return '<div class="code-ln' + (codeLine === n ? ' run' : '') + '"><span class="no">' + n + '</span><span>' + h + '</span></div>'; };
+    $('studio-code').innerHTML =
+      ln(1, 'x, y = <span class="fn">sample_batch</span>(data, B=4)  <span class="cm"># 「' + esc(lastCodeInfo.pre) + '」→「' + esc(lastCodeInfo.tgt) + '」</span>') +
+      ln(2, 'h = <span class="fn">embed</span>(x) + <span class="fn">pos</span>(t)           <span class="cm"># 24 维词向量 (V=' + model.V + ')</span>') +
+      ln(3, 'h = <span class="fn">self_attn</span>(h, H=2, L=' + nLayers + ')      <span class="cm"># 2 头多头注意力 Q·K^T</span>') +
+      ln(4, 'loss = <span class="fn">lm_loss</span>(h, y)            <span class="cm"># p=' + lastCodeInfo.prob + ' · L=' + lastCodeInfo.loss + '</span>') +
+      ln(5, 'grads = <span class="fn">backward</span>(loss)          <span class="cm"># ' + model.paramCount.toLocaleString() + ' 个参数梯度</span>') +
+      ln(6, '<span class="fn">adamw_step</span>(params, lr=' + lr + ')   <span class="cm"># AdamW 自动拧旋钮</span>');
+    $('studio-term').innerHTML = termLines.slice(-24).join('');
+    $('studio-term').scrollTop = $('studio-term').scrollHeight;
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+  function parseLines(raw, mode) {
+    var lines = raw.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var tokLines = lines.map(function (ln) {
+      return mode === 'space' ? ln.split(/\s+/).filter(Boolean) : Array.from(ln);
+    }).filter(function (arr) { return arr.length >= 2; });
+    return { lines: lines, tokLines: tokLines };
+  }
+
+  function buildModel() {
+    cancelAnimationFrame(raf); running = false; stopAudio();
+    var lab = LABS[curLabKey];
+    var parsed = parseLines($('data-ta').value, lab.mode);
+    rawLines = parsed.lines;
+    trainSet = new Set(parsed.tokLines.map(function (arr) { return arr.join(lab.sep); }));
+
+    var vocab = ['<BOS>', '<EOS>'];
+    var seen = { '<BOS>': 1, '<EOS>': 1 };
+    parsed.tokLines.forEach(function (arr) {
+      arr.forEach(function (t) { if (!seen[t]) { seen[t] = 1; vocab.push(t); } });
+    });
+    if (vocab.length < 4 || parsed.tokLines.length < 3) {
+      $('ticker').innerHTML = '<span style="color:var(--r)">请至少输入 3 行有效训练语料（一行一条）。</span>';
+      return false;
+    }
+
+    var blockSize = Math.min(18, Math.max(10, lab.maxGen + 3));
+    modelRaw = $('data-ta').value;
+    model = new MicroGPT({
+      vocab: vocab, blockSize: blockSize,
+      dModel: 24, nHeads: 2, dFF: 48, nLayers: nLayers
+    });
+    trainSeqs = parsed.tokLines.map(function (arr) {
+      var seq = [0];
+      for (var i = 0; i < Math.min(arr.length, blockSize - 1); i++) seq.push(model.t2i[arr[i]]);
+      seq.push(1);
+      return seq;
+    });
+
+    stepNo = 0; maxSteps = lab.maxSteps; lossHist = []; snaps = [null, null, null];
+    codeLine = 0; trainT0 = 0; lastCodeInfo = { pre: '—', tgt: '—', prob: '—', loss: '—' };
+    termLines = [];
+    addTerm('<span class="dim">$ python train_micro_gpt.py --lab "' + esc(lab.name) + '" --layers ' + nLayers + ' --heads 2</span>');
+    addTerm('&gt; 已构建真实 Transformer：V=' + model.V + '，D=24，总参数 ' + model.paramCount.toLocaleString() + ' 颗');
+    $('st-lines').textContent = trainSeqs.length + ' 条';
+    $('st-vocab').textContent = model.V + ' 种';
+    $('st-params').textContent = model.paramCount.toLocaleString();
+    $('arch-pill').textContent = nLayers + ' 层 · 2 头真实 Transformer · ' + model.paramCount.toLocaleString() + ' 参数';
+    $('loss-num').textContent = '—';
+    $('loss-delta').textContent = '';
+    $('step-txt').innerHTML = '第 0 / ' + maxSteps + ' 步<br>待训练（随机参数）';
+    $('btn-train').textContent = '▶ 开始训练';
+    $('ticker').innerHTML = '模型已用随机参数初始化！先点右侧 <b>✨ 生成 6 个</b> 感受乱码，再点 <b>▶ 开始训练</b>。';
+
+    resetStepGen();
+    generateBatch(6);
+    renderLossSVG();
+    renderEmbeddingSVG();
+    renderKnobsAndSnaps();
+    renderCodeAndTerm();
+    return true;
+  }
+
+  /* ==================== 渲染函数 ==================== */
+  function renderLossSVG() {
+    var svg = $('loss-svg'), W = 340, H = 165, L = 38, R = 10, T = 14, B = 24;
+    var maxL = Math.max(3.2, lossHist[0] || 4.5);
+    var path = lossHist.map(function (v, idx) {
+      var x = L + (idx / Math.max(1, maxSteps / 3)) * (W - L - R);
+      var y = H - B - Math.min(maxL, v) / maxL * (H - T - B);
+      return (idx ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }).join('');
+    svg.innerHTML =
+      '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#505872"/>' +
+      '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '" stroke="#505872"/>' +
+      '<text x="' + (L - 5) + '" y="20" text-anchor="end" font-size="10.5" fill="#8f98b2">' + maxL.toFixed(1) + '</text>' +
+      '<text x="' + (L - 5) + '" y="' + (H - B) + '" text-anchor="end" font-size="10.5" fill="#8f98b2">0</text>' +
+      '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10.5" fill="#8f98b2">训练步数 →</text>' +
+      (path ? '<path d="' + path + '" fill="none" stroke="#ffc46b" stroke-width="2.6" stroke-linejoin="round"/>' :
+        '<text x="180" y="90" text-anchor="middle" font-size="12" fill="#5e6782">点击「开始训练」绘制实时损失曲线</text>');
+  }
+
+  function renderEmbeddingSVG() {
+    if (!model) return;
+    var svg = $('emb-svg'), pts = model.getEmbedding2D(36);
+    var W = 340, H = 165, pad = 22;
+    var h = '<line x1="' + pad + '" y1="' + (H / 2) + '" x2="' + (W - pad) + '" y2="' + (H / 2) + '" stroke="rgba(255,255,255,.07)"/>' +
+      '<line x1="' + (W / 2) + '" y1="' + pad + '" x2="' + (W / 2) + '" y2="' + (H - pad) + '" stroke="rgba(255,255,255,.07)"/>';
+    pts.forEach(function (pt, idx) {
+      var x = W / 2 + pt.nx * (W / 2 - pad - 10);
+      var y = H / 2 - pt.ny * (H / 2 - pad - 8);
+      var col = idx % 3 === 0 ? '#ffc46b' : idx % 3 === 1 ? '#7fa6ff' : '#3fe0a0';
+      h += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.2" fill="' + col + '" opacity=".85"/>' +
+        '<text x="' + (x + 5).toFixed(1) + '" y="' + (y + 3.5).toFixed(1) + '" font-size="10.5" fill="#dfe5f5">' + esc(pt.tok) + '</text>';
+    });
+    svg.innerHTML = h;
+  }
+
+  function renderAttentionXRay(playHighlightIdx) {
+    var item = generatedItems[selectedGenIdx];
+    if (!item || !item.attn) return;
+    var layerIdx = model.L - 1; // 展示顶层最清晰的语义注意力
+    var mat = item.attn[layerIdx][attnHead];
+    var toks = ['起'].concat(item.tokens);
+    var n = toks.length;
+    if (attnFocusPos >= n) attnFocusPos = n - 1;
+    var focus = (playHighlightIdx != null && playHighlightIdx >= 0) ? Math.min(n - 1, playHighlightIdx + 1) : attnFocusPos;
+
+    var W = 680, H = 158, y = 128;
+    var step = Math.min(58, (W - 60) / Math.max(1, n));
+    var x0 = (W - (n - 1) * step) / 2;
+    var xi = function (i) { return x0 + i * step; };
+    var row = mat[focus] || [];
+
+    var h = '';
+    for (var j = 0; j <= focus; j++) {
+      var wt = row[j] || 0;
+      if (wt < 0.03) continue;
+      var a = xi(focus), b = xi(j);
+      var top = j === focus ? y - 58 : y - 24 - Math.abs(a - b) * 0.32;
+      var path = j === focus
+        ? 'M' + (a - 9) + ' ' + (y - 18) + ' Q' + a + ' ' + top + ' ' + (a + 9) + ' ' + (y - 18)
+        : 'M' + a + ' ' + (y - 18) + ' Q' + ((a + b) / 2) + ' ' + top + ' ' + b + ' ' + (y - 18);
+      h += '<path d="' + path + '" fill="none" stroke="' + (attnHead === 0 ? '#ffc46b' : '#7fa6ff') + '" stroke-linecap="round" stroke-width="' + (1.2 + wt * 14).toFixed(1) + '" opacity="' + (.25 + wt * .85).toFixed(2) + '"/>';
+      if (wt >= 0.14) {
+        h += '<text x="' + b.toFixed(1) + '" y="' + (y - 26 - (wt > 0.35 ? 10 : 2)) + '" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="' + (attnHead === 0 ? '#ffc46b' : '#7fa6ff') + '">' + Math.round(wt * 100) + '%</text>';
+      }
+    }
+    toks.forEach(function (tk, i) {
+      var isMe = i === focus, wt = row[i] || 0, isHot = i < focus && wt >= 0.22;
+      var bw = Math.min(46, step - 5);
+      h += '<rect x="' + (xi(i) - bw / 2).toFixed(1) + '" y="' + (y - 16) + '" width="' + bw + '" height="32" rx="7" fill="' + (isMe ? '#3fe0a0' : isHot ? '#ffc46b' : '#181e2e') + '" stroke="rgba(255,255,255,.18)"/>' +
+        '<text x="' + xi(i).toFixed(1) + '" y="' + (y + 5) + '" text-anchor="middle" font-size="' + (tk.length > 1 ? 11.5 : 14) + '" font-weight="700" fill="' + (isMe || isHot ? '#090c12' : '#eef1f8') + '">' + esc(tk) + '</text>';
+    });
+    $('attn-svg').innerHTML = h;
+
+    $('attn-toks').innerHTML = toks.map(function (tk, i) {
+      var wt = row[i] || 0;
+      var cls = 'at-chip' + (i === focus ? ' focus' : (i < focus && wt >= 0.22 ? ' hot' : '')) + ((playHighlightIdx != null && i === playHighlightIdx + 1) ? ' playing' : '');
+      return '<button type="button" class="' + cls + '" data-pos="' + i + '">' + esc(tk) + '</button>';
+    }).join('');
+
+    var pairs = [];
+    for (var j2 = 0; j2 <= focus; j2++) pairs.push({ t: toks[j2], w: row[j2] || 0 });
+    pairs.sort(function (a, b) { return b.w - a.w; });
+    $('attn-desc').innerHTML = '生成/处理 <b style="color:var(--g)">「' + esc(toks[focus]) + '」</b> 时，第 ' + (layerIdx + 1) + ' 层·头 ' + (attnHead + 1) + ' 最重点参考：' +
+      pairs.slice(0, 3).map(function (p) { return '<b style="color:var(--warm)">「' + esc(p.t) + '」(' + Math.round(p.w * 100) + '%)</b>'; }).join('、');
+  }
+
+  function renderKnobsAndSnaps() {
+    if (!model) return;
+    var vals = model.getKnobValues();
+    var grid = $('knob-grid');
+    if (grid.children.length !== 32) {
+      var s = '';
+      for (var i = 0; i < 32; i++) s += '<div class="knob-dot"></div>';
+      grid.innerHTML = s;
+    }
+    for (var j = 0; j < 32; j++) {
+      var v = vals[j], ang = Math.max(-145, Math.min(145, v * 170));
+      var el = grid.children[j];
+      el.style.setProperty('--a', ang.toFixed(1) + 'deg');
+      if (v > 0.35) { el.style.borderColor = '#3fe0a0'; el.style.background = 'rgba(63,224,160,.16)'; }
+      else if (v < -0.35) { el.style.borderColor = '#ff5b6e'; el.style.background = 'rgba(255,91,110,.14)'; }
+      else { el.style.borderColor = 'rgba(255,196,107,.35)'; el.style.background = '#151a28'; }
+    }
+    var labels = ['第 0 步（乱码期）', '第 ' + Math.round(maxSteps * 0.3) + ' 步（成型期）', '第 ' + maxSteps + ' 步（学会创作）'];
+    $('snaps').innerHTML = labels.map(function (lb, idx) {
+      var sn = snaps[idx];
+      return sn
+        ? '<div class="snap"><small>' + lb + ' · L=' + sn.loss.toFixed(2) + '</small>' + esc(sn.txt) + '</div>'
+        : '<div class="snap" style="opacity:.55"><small>' + lb + '</small>等待到达…</div>';
+    }).join('');
+  }
+
+  /* ==================== 生成与逐词透视 ==================== */
+  function generateBatch(count) {
+    if (!model) return;
+    var lab = LABS[curLabKey];
+    var temp = +$('temp-range').value;
+    var seedRaw = $('seed-in').value.trim();
+    var seedToks = seedRaw ? (lab.mode === 'space' ? seedRaw.split(/\s+/).filter(Boolean) : Array.from(seedRaw)) : [];
+
+    generatedItems = [];
+    var novelCount = 0;
+    for (var i = 0; i < count; i++) {
+      var g = model.generate(seedToks, lab.maxGen, temp, 10);
+      var txt = g.tokens.join(lab.sep);
+      var isOld = trainSet.has(txt);
+      if (!isOld && g.tokens.length >= 2) novelCount++;
+      generatedItems.push({ tokens: g.tokens, txt: txt || '（空）', isOld: isOld, attn: g.attn });
+    }
+    selectedGenIdx = 0;
+    attnFocusPos = Math.max(1, generatedItems[0].tokens.length);
+
+    $('novel-rate').textContent = stepNo > 0 ? ('原创率 ' + Math.round(novelCount / count * 100) + '%') : '未训练（随机乱码）';
+    renderOutList();
+    renderAttentionXRay();
+  }
+
+  function renderOutList() {
+    var lab = LABS[curLabKey], isMusic = curLabKey === 'melody';
+    $('out-list').innerHTML = generatedItems.map(function (it, idx) {
+      var badge = stepNo === 0
+        ? '<span class="badge old">随机乱码</span>'
+        : (it.isOld ? '<span class="badge old">训练集原样</span>' : '<span class="badge new">✨ 全新原创</span>');
+      var playBtn = isMusic ? '<button type="button" class="btn green sm" data-play="' + idx + '">▶ 试听</button>' : '';
+      return '<div class="out-item' + (idx === selectedGenIdx ? ' sel' : '') + '" data-gi="' + idx + '">' +
+        '<div class="out-txt' + (isMusic ? ' mono' : '') + '">' + esc(it.txt) + '</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' + playBtn + badge + '</div></div>';
+    }).join('');
+  }
+
+  function resetStepGen() {
+    var lab = LABS[curLabKey];
+    var seedRaw = $('seed-in').value.trim();
+    var seedToks = seedRaw ? (lab.mode === 'space' ? seedRaw.split(/\s+/).filter(Boolean) : Array.from(seedRaw)) : [];
+    stepIds = [0];
+    if (model) {
+      seedToks.forEach(function (t) { var id = model.t2i[t]; if (id != null && id > 1) stepIds.push(id); });
+    }
+    stepLastTrace = null;
+    $('step-str').textContent = seedToks.length ? seedToks.join(lab.sep) : '（点击「+ 接 1 块」逐步看概率）';
+    renderProbBars();
+  }
+
+  function stepGenerateOne() {
+    if (!model) return;
+    var lab = LABS[curLabKey], temp = +$('temp-range').value;
+    if (stepIds.length >= model.T) resetStepGen();
+    var res = model.predictNext(stepIds, temp, 10);
+    stepLastTrace = res;
+    if (res.pick.id === 1) {
+      $('step-str').innerHTML = stepIds.slice(1).map(function (id) { return esc(model.vocab[id]); }).join(lab.sep) + ' <span style="color:var(--g);font-size:12px">[结束]</span>';
+      renderProbBars();
+      stepIds = [0];
+      return;
+    }
+    stepIds.push(res.pick.id);
+    if (curLabKey === 'melody' && NOTE_FREQ[res.pick.tok]) playNote(NOTE_FREQ[res.pick.tok], 0.45);
+    var outToks = stepIds.slice(1).map(function (id) { return model.vocab[id]; });
+    $('step-str').textContent = outToks.join(lab.sep);
+    renderProbBars();
+    // 同步到注意力 X 光
+    var fwd = model.forward(stepIds, null);
+    generatedItems[0] = { tokens: outToks, txt: outToks.join(lab.sep), isOld: trainSet.has(outToks.join(lab.sep)), attn: fwd.attn };
+    selectedGenIdx = 0; attnFocusPos = outToks.length;
+    renderAttentionXRay();
+  }
+
+  function renderProbBars() {
+    if (!stepLastTrace) {
+      $('prob-bars').innerHTML = '<p style="margin:2px 0 0;font-size:12px;color:var(--muted)">每按一次「+ 接 1 块」，这里展示出货车间刚算出的 Top-5 候选词概率。</p>';
+      return;
+    }
+    $('prob-bars').innerHTML = stepLastTrace.top5.map(function (item) {
+      var label = item.tok === '<EOS>' ? '结束' : item.tok;
+      var pct = Math.round(item.prob * 100);
+      return '<div class="p-row"><span class="p-tok">' + esc(label) + '</span>' +
+        '<div class="p-track"><div class="p-fill" style="width:' + Math.max(2, pct) + '%"></div></div>' +
+        '<span class="p-pct">' + pct + '%</span></div>';
+    }).join('');
+  }
+
+  /* ==================== 真实训练循环 ==================== */
+  function runSteps(count) {
+    if (!model || !trainSeqs.length) return;
+    if (!trainT0) trainT0 = performance.now();
+    var lr = +$('lr-range').value;
+    var lab = LABS[curLabKey];
+    var lastRes = null;
+    for (var k = 0; k < count && stepNo < maxSteps; k++) {
+      var batch = [];
+      for (var b = 0; b < 4; b++) batch.push(trainSeqs[Math.floor(Math.random() * trainSeqs.length)]);
+      lastRes = model.trainBatch(batch, lr);
+      stepNo++;
+      if (stepNo === 1 || stepNo % 3 === 0 || stepNo === maxSteps) lossHist.push(lastRes.loss);
+      if (!snaps[0]) {
+        var g0 = model.generate([], lab.maxGen, 0.9, 10);
+        snaps[0] = { loss: lastRes.loss, txt: g0.tokens.join(lab.sep) };
+        addTerm('[step   1] loss=' + lastRes.loss.toFixed(2) + ' | 随机起点样本：' + esc(snaps[0].txt));
+      }
+      if (!snaps[1] && stepNo >= Math.round(maxSteps * 0.3)) {
+        var g1 = model.generate([], lab.maxGen, 0.85, 10);
+        snaps[1] = { loss: lastRes.loss, txt: g1.tokens.join(lab.sep) };
+        addTerm('<span class="dim">[step ' + String(stepNo).padStart(3, ' ') + '] loss=' + lastRes.loss.toFixed(2) + ' | 成型预览：' + esc(snaps[1].txt) + '</span>');
+      }
+      if (!snaps[2] && stepNo >= maxSteps) {
+        var g2 = model.generate([], lab.maxGen, 0.85, 10);
+        snaps[2] = { loss: lastRes.loss, txt: g2.tokens.join(lab.sep) };
+        var dt = ((performance.now() - trainT0) / 1000).toFixed(1);
+        addTerm('<span class="ok">[step ' + stepNo + '] loss=' + lastRes.loss.toFixed(2) + ' | ✅ 训练完成（' + dt + 's），预览：' + esc(snaps[2].txt) + '</span>');
+      }
+    }
+    if (!lastRes) return;
+
+    codeLine = stepNo >= maxSteps ? 6 : ((stepNo - 1) % 6) + 1;
+    $('loss-num').textContent = lastRes.loss.toFixed(2);
+    if (lossHist.length >= 2) {
+      $('loss-delta').textContent = lossHist[0].toFixed(2) + ' → ' + lastRes.loss.toFixed(2);
+    }
+    $('step-txt').innerHTML = '第 ' + stepNo + ' / ' + maxSteps + ' 步<br>' + (stepNo >= maxSteps ? '训练完成！可立即试玩' : '真实反向传播中…');
+
+    // 实时展示正在刷哪一道题
+    var c = lastRes.cache;
+    if (c && c.S >= 2) {
+      var pos = Math.min(c.S - 1, Math.max(1, c.S - 2));
+      var pre = [];
+      for (var p = 1; p <= pos; p++) pre.push(model.vocab[c.xs[p]]);
+      var tgt = model.vocab[c.ys[pos]] === '<EOS>' ? '[结束]' : model.vocab[c.ys[pos]];
+      var pTgt = c.outProbs[pos * model.V + c.ys[pos]];
+      lastCodeInfo = { pre: pre.join(lab.sep) || '起', tgt: tgt, prob: Math.round(pTgt * 100) + '%', loss: lastRes.loss.toFixed(2) };
+      $('ticker').innerHTML = '第 <b>' + stepNo + '</b> 步 · 看到前文 <b>「' + esc(lastCodeInfo.pre) + '」</b> → 标准答案 <em>' + esc(tgt) + '</em> 猜中率 <b>' + lastCodeInfo.prob + '</b>';
+      if (count === 1 || (stepNo % 40 === 0 && stepNo < maxSteps)) {
+        addTerm('[step ' + String(stepNo).padStart(3, ' ') + '] loss=' + lastRes.loss.toFixed(2) + ' | 「' + esc(lastCodeInfo.pre) + '」→「' + esc(tgt) + '」 (p=' + lastCodeInfo.prob + ')');
+      }
+    }
+
+    renderLossSVG();
+    renderCodeAndTerm();
+    if (stepNo % 9 === 0 || stepNo === 1 || stepNo >= maxSteps) {
+      renderEmbeddingSVG();
+      renderKnobsAndSnaps();
+    }
+    if (stepNo >= maxSteps) {
+      running = false;
+      $('btn-train').textContent = '↺ 重新训练';
+      generateBatch(6);
+      renderEmbeddingSVG();
+      renderKnobsAndSnaps();
+      saveDraft();
+    }
+  }
+
+  function tick() {
+    if (!running) return;
+    runSteps(nLayers === 2 ? 3 : 5);
+    if (running && stepNo < maxSteps) raf = requestAnimationFrame(tick);
+  }
+
+  /* ==================== 交互绑定 ==================== */
+  function selectLab(key) {
+    curLabKey = key;
+    var lab = LABS[key];
+    [].forEach.call(document.querySelectorAll('.lab-card'), function (c) { c.classList.toggle('on', c.dataset.lab === key); });
+    $('data-ta').value = lab.data;
+    $('seed-in').value = lab.defaultSeed;
+    $('seed-in').placeholder = lab.seedHint;
+    $('lr-range').value = lab.lr;
+    $('lr-val').textContent = lab.lr.toFixed(3);
+    $('tip-box').innerHTML = lab.tip;
+    buildModel();
+  }
+
+  $('lab-bar').addEventListener('click', function (e) {
+    var c = e.target.closest('.lab-card');
+    if (c) selectLab(c.dataset.lab);
+  });
+
+  $('data-ta').addEventListener('change', buildModel);
+  $('file-in').addEventListener('change', function (e) {
+    var fl = e.target.files && e.target.files[0]; if (!fl) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      curLabKey = 'custom';
+      [].forEach.call(document.querySelectorAll('.lab-card'), function (c) { c.classList.toggle('on', c.dataset.lab === 'custom'); });
+      $('data-ta').value = String(rd.result || '').slice(0, 4000);
+      buildModel();
+    };
+    rd.readAsText(fl, 'utf-8');
+  });
+
+  document.addEventListener('click', function (e) {
+    var ly = e.target.closest('[data-layers]');
+    if (ly) {
+      nLayers = +ly.dataset.layers;
+      [].forEach.call(document.querySelectorAll('[data-layers]'), function (b) { b.classList.toggle('on', +b.dataset.layers === nLayers); });
+      buildModel();
+      return;
+    }
+    var xt = e.target.closest('[data-xtab]');
+    if (xt) {
+      var which = xt.dataset.xtab;
+      [].forEach.call(document.querySelectorAll('[data-xtab]'), function (b) { b.classList.toggle('on', b.dataset.xtab === which); });
+      $('pane-attn').hidden = which !== 'attn';
+      $('pane-knobs').hidden = which !== 'knobs';
+      $('pane-code').hidden = which !== 'code';
+      $('head-btns').style.display = which === 'attn' ? 'flex' : 'none';
+      if (which === 'code') renderCodeAndTerm();
+      return;
+    }
+    var hd = e.target.closest('[data-head]');
+    if (hd) {
+      attnHead = +hd.dataset.head;
+      [].forEach.call(document.querySelectorAll('[data-head]'), function (b) { b.classList.toggle('on', +b.dataset.head === attnHead); });
+      renderAttentionXRay();
+      return;
+    }
+    var posBtn = e.target.closest('[data-pos]');
+    if (posBtn) {
+      attnFocusPos = +posBtn.dataset.pos;
+      renderAttentionXRay();
+      return;
+    }
+    var playBtn = e.target.closest('[data-play]');
+    if (playBtn) {
+      e.stopPropagation();
+      var idx = +playBtn.dataset.play;
+      selectedGenIdx = idx;
+      renderOutList();
+      playMelody(generatedItems[idx].tokens, function (noteIdx) { renderAttentionXRay(noteIdx); });
+      return;
+    }
+    var gi = e.target.closest('[data-gi]');
+    if (gi) {
+      selectedGenIdx = +gi.dataset.gi;
+      attnFocusPos = Math.max(1, generatedItems[selectedGenIdx].tokens.length);
+      renderOutList();
+      renderAttentionXRay();
+    }
+  });
+
+  $('lr-range').addEventListener('input', function () { $('lr-val').textContent = (+this.value).toFixed(3); });
+  $('temp-range').addEventListener('input', function () {
+    $('temp-val').textContent = (+this.value).toFixed(2);
+    if (stepLastTrace && model) {
+      // 拖动温度滑杆时，立即用当前 stepIds 重算 Top-5 概率预览，让学生亲眼看柱子变尖/变平
+      var preview = model.predictNext(stepIds, +this.value, 10);
+      stepLastTrace = preview;
+      renderProbBars();
+    }
+  });
+
+  $('btn-train').addEventListener('click', function () {
+    if (running) {
+      running = false; cancelAnimationFrame(raf);
+      this.textContent = '▶ 继续训练';
+      return;
+    }
+    if (!model || stepNo >= maxSteps) { if (!buildModel()) return; }
+    running = true;
+    this.textContent = '⏸ 暂停训练';
+    tick();
+  });
+  $('btn-step').addEventListener('click', function () {
+    running = false; cancelAnimationFrame(raf);
+    if (!model || stepNo >= maxSteps) { if (!buildModel()) return; }
+    $('btn-train').textContent = '▶ 继续训练';
+    runSteps(1);
+  });
+  $('btn-reset').addEventListener('click', buildModel);
+  $('btn-gen').addEventListener('click', function () { generateBatch(6); });
+  $('btn-next-tok').addEventListener('click', stepGenerateOne);
+  $('btn-clear-tok').addEventListener('click', resetStepGen);
+
+  var pubBtn = $('btn-dsh-submit'), pubSt = $('dsh-pub-status');
+  if (pubBtn) {
+    pubBtn.addEventListener('click', function () {
+      var sel = generatedItems[selectedGenIdx] || generatedItems[0];
+      var sample = sel ? sel.txt : ($('step-str') ? $('step-str').textContent.trim() : '');
+      var name = ($('pub-name').value || '').trim() || ('《' + (LABS[curLabKey] ? LABS[curLabKey].name : '我的迷你模型') + '》');
+      var slogan = ($('pub-slogan').value || '').trim() || ('Loss ' + ($('loss-num') ? $('loss-num').textContent : '—') + ' · ' + nLayers + '层 Transformer');
+      var qTask = new URLSearchParams(location.search).get('task') || 'T7_TRAIN_LM';
+      if (!model || stepNo < 1 || !sample) { pubSt.textContent = '请先训练并生成样本，再提交。'; return; }
+      if (qTask === 'T10_PUBLISH' && !$('pub-name').value.trim()) { pubSt.textContent = '请先给模型起个名字。'; return; }
+      saveDraft();
+      var payload = { model_name: name, slogan: slogan, sample: sample, loss: $('loss-num') ? $('loss-num').textContent : '', lab: curLabKey };
+      if (!window.DSH_BRIDGE || !window.DSH_BRIDGE.isOnline || !window.DSH_BRIDGE.isOnline()) {
+        pubSt.textContent = '未连接课堂房间，请从学生端「打开配套工坊」进入后再提交';
+        pubSt.style.color = '#ff8a98';
+        return;
+      }
+      pubBtn.disabled = true;
+      pubSt.textContent = '正在提交到课堂…';
+      window.DSH_BRIDGE.submitAck(qTask, payload).then(function (ack) {
+        pubBtn.disabled = false;
+        if (ack && ack.ok) {
+          pubSt.textContent = (qTask === 'T10_PUBLISH' ? '作品已发布到班级展厅 ✅' : '训练结果已提交，等待老师下发发布任务 ✅');
+          pubSt.style.color = '#3fe0a0';
+        } else {
+          pubSt.textContent = '提交失败：' + ((ack && ack.error) || '请确认老师已开启该互动点');
+          pubSt.style.color = '#ff8a98';
+        }
+      }).catch(function () { pubBtn.disabled = false; pubSt.textContent = '提交未成功，请检查课堂连接后重试'; });
+    });
+  }
+
+  var draftKey = null;
+  try {
+    var bridge = window.DSH_BRIDGE, claims = JSON.parse(atob(bridge.state.token.split('.')[0].replace(/-/g,'+').replace(/_/g,'/')));
+    if (claims.sid && bridge.room()) draftKey = 'l01-micro-gpt:' + bridge.state.server + ':' + bridge.room() + ':' + claims.sid;
+  } catch (e) {}
+  function saveDraft() {
+    if (!draftKey || !model || stepNo < 1) return;
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({lab:curLabKey,layers:nLayers,raw:modelRaw,step:stepNo,optimizerStep:model.step,loss:$('loss-num').textContent,history:lossHist,snaps:snaps,items:generatedItems,selected:selectedGenIdx,name:$('pub-name').value,slogan:$('pub-slogan').value,params:model.params.map(function(p){return {w:Array.from(p.w),m:Array.from(p.m),v:Array.from(p.v)};})}));
+    } catch (e) { pubSt.textContent = '本机保存失败，请保留此页，勿刷新或关闭'; }
+  }
+  var draft = null;
+  try { draft = draftKey && JSON.parse(localStorage.getItem(draftKey)); } catch(e) {}
+  selectLab('movies');
+  if (draft && LABS[draft.lab] && draft.step > 0) {
+    try {
+      curLabKey=draft.lab; nLayers=draft.layers; $('data-ta').value=draft.raw; buildModel();
+      if (draft.params.length!==model.params.length || draft.params.some(function(p,i){return p.w.length!==model.params[i].w.length;})) throw new Error('model shape');
+      model.params.forEach(function(p,i){p.w.set(draft.params[i].w);p.m.set(draft.params[i].m);p.v.set(draft.params[i].v);});
+      model.step=draft.optimizerStep;stepNo=draft.step;lossHist=draft.history;snaps=draft.snaps;generatedItems=draft.items;selectedGenIdx=draft.selected;
+      $('loss-num').textContent=draft.loss;$('pub-name').value=draft.name||'';$('pub-slogan').value=draft.slogan||'';
+      $('ticker').textContent='已恢复训练参数，可以继续训练或生成样本。';
+      $('novel-rate').textContent='已恢复训练成果';
+      $('step-txt').textContent='已恢复第 '+stepNo+' / '+maxSteps+' 步';$('btn-train').textContent='▶ 继续训练';
+      document.querySelectorAll('[data-lab]').forEach(function(el){el.classList.toggle('on',el.dataset.lab===curLabKey);});
+      document.querySelectorAll('[data-layers]').forEach(function(el){el.classList.toggle('on',+el.dataset.layers===nLayers);});
+      renderLossSVG();renderEmbeddingSVG();renderKnobsAndSnaps();renderOutList();renderAttentionXRay();
+      pubSt.textContent='已恢复你在本机、当前课堂的训练成果';
+    } catch(e) { selectLab('movies');pubSt.textContent='未能恢复训练成果，请重新训练'; }
+  }
+  var publishing = new URLSearchParams(location.search).get('task')==='T10_PUBLISH';
+  pubBtn.textContent=publishing?'发布模型与样本到班级展厅':'提交训练结果到课堂';
+  ['btn-train','btn-step','btn-gen','btn-next-tok'].forEach(function(id){$(id).addEventListener('click',saveDraft);});
+  ['pub-name','pub-slogan'].forEach(function(id){$(id).addEventListener('change',saveDraft);});
+})();
+</script>
+</body>
+</html>

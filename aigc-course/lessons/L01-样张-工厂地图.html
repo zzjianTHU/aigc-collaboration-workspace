@@ -209,17 +209,10 @@ html, body { height: 100%; overflow: hidden; }
 #intro-page .pos-one { border-left: 4px solid var(--warm); padding: 11px 16px; border-radius: 0 12px 12px 0; background: rgba(255,196,107,.08); font-size: clamp(15px, 1.45vw, 19px); font-weight: 700; color: var(--fg); }
 #intro-page .pos-one span { color: var(--warm); margin-right: 10px; }
 
-/* 第 3 页：纯聚焦开场提问（点开才展开手机体验，平时大屏留白） */
-#question-page .inner { max-width: 1080px; gap: clamp(22px, 3.2vh, 36px); }
+/* 第 3 页：开场提问 + 全班多轮词语接龙 */
+#question-page .inner { max-width: 1080px; gap: clamp(20px, 3vh, 32px); }
 #question-page .q-big { font-size: clamp(34px, 4.6vw, 66px); line-height: 1.18; font-weight: 800; }
-.q-guesses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.q-guess { text-align: left; background: var(--panel); border: 1.5px solid rgba(255,255,255,.14); border-radius: 16px; padding: 18px 20px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color .2s, background .2s, transform .2s; }
-.q-guess:hover { border-color: rgba(255,196,107,.65); transform: translateY(-2px); }
-.q-guess.on { border-color: var(--warm); background: rgba(255,196,107,.12); }
-.q-guess small { font: 700 13px/1 "JetBrains Mono", "Noto Sans SC", monospace; color: var(--warm); }
-.q-guess b { font-size: 20px; color: var(--fg); line-height: 1.35; }
 .q-demo[hidden] { display: none; }
-@media (max-width: 760px) { .q-guesses { grid-template-columns: 1fr; } }
 @media (max-width: 540px) { #intro-page .frs { grid-template-columns: 1fr; } }
 
 /* AI 体系：用边界表示范围，用循环表示应用。 */
@@ -335,21 +328,15 @@ html, body { height: 100%; overflow: hidden; }
     </div>
   </section>
 
-  <!-- 第 4 页：开场提问（留白聚焦，点击可展开全班词语接龙） -->
-  <section class="open-page" id="question-page" aria-labelledby="question-title" hidden data-note="先留白 10 秒让全班思考：AI 到底是怎么写出下一个字的？听完同学在 A/B/C 中的猜想投票后，点“✨ 全班词语接龙”发起 3 轮收集与随机抽词共创，最后带着问题走进大模型工厂。">
+  <!-- 第 4 页：开场提问与全班多轮词语接龙 -->
+  <section class="open-page" id="question-page" aria-labelledby="question-title" hidden data-note="先让全班思考：AI 到底是怎么写出下一个字的？然后直接用全班词语接龙进行多轮共创，体会大模型逐词预测的过程。">
     <div class="inner">
       <div class="tc"><span class="ch">第 01 课</span><span>AI 是怎么工作的</span></div>
       <h2 class="q-big" id="question-title">你每天都在用 AI。<br>它到底是怎么<span class="warm">“写出”下一个字</span>的？</h2>
-      <div class="q-guesses">
-        <button type="button" class="q-guess" data-guess="A"><small>猜想 A</small><b>在庞大的题库里检索</b></button>
-        <button type="button" class="q-guess" data-guess="B"><small>猜想 B</small><b>像人类一样先理解再表达</b></button>
-        <button type="button" class="q-guess" data-guess="C"><small>猜想 C</small><b>根据前文预测下一个词的概率</b></button>
-      </div>
-      <div class="q-demo" id="q-demo" hidden><div id="fig-1"></div></div>
+      <div class="q-demo" id="q-demo"><div id="fig-1"></div></div>
       <nav class="chnav">
         <button data-open="0">← 封面</button>
-        <button type="button" id="toggle-demo">✨ 全班词语接龙</button>
-        <button type="button" id="open-guess-board" style="opacity:.78" title="查看 A/B/C 全班投票分布（快捷键 D）">查看全班投票</button>
+        <button type="button" id="toggle-demo">收起词语接龙</button>
         <button class="go" data-open="1">看看我们要学什么 →</button>
       </nav>
     </div>
@@ -427,7 +414,7 @@ html, body { height: 100%; overflow: hidden; }
     <button type="button" id="prev">←</button>
     <button type="button" class="next" id="next">下一站 →</button>
     <button type="button" id="home">全景</button>
-    <button type="button" class="quiet" id="class-board-btn" title="查看全班互动结果（快捷键 D）">课堂互动</button>
+    <button type="button" class="quiet" id="class-board-btn" title="只查看已下发任务的结果（快捷键 D）">学生提交</button>
     <button type="button" class="quiet" id="sfx-toggle" title="开启 / 关闭音效" aria-label="关闭音效">🔊</button>
   </div>
 </section>
@@ -447,8 +434,9 @@ html, body { height: 100%; overflow: hidden; }
 
 <script src="assets/L01-tokenizer.js?v=5.1"></script>
 <script src="assets/L01-sfx.js?v=5.1"></script>
-<script src="assets/dsh-bridge.js?v=survey1"></script>
-<script src="assets/L01-figures.js?v=6.0"></script>
+<script src="assets/dsh-bridge.js?v=five1"></script>
+<script src="assets/L01-figures.js?v=6.1"></script>
+<script src="assets/L01-classroom.js?v=1"></script>
 <script>
 (function(){
   var send=document.getElementById('survey-send'), results=document.getElementById('survey-results'), status=document.getElementById('survey-status');
@@ -456,7 +444,7 @@ html, body { height: 100%; overflow: hidden; }
     var b=window.DSH_BRIDGE;
     if(!b||!b.isOnline()||b.isClosed()||b.role()==='student'){status.textContent='请从教师端连接正在进行的课堂后下发。';return;}
     send.disabled=true;status.textContent='正在下发…';
-    try{await b.loadManifest('L01');await b.launchTask('T0_SURVEY');status.textContent='已下发，学生可在 DSH 课堂侧栏填写。';}
+    try{await b.loadManifest('L01');await b.launchTask('T0_SURVEY', {requireAck:true,noBoard:true});status.textContent='已下发，学生可在 DSH 课堂侧栏填写。';}
     catch(e){status.textContent=e.message||'下发失败，请重试。';}
     finally{send.disabled=false;}
   };
@@ -473,49 +461,49 @@ html, body { height: 100%; overflow: hidden; }
 
   /* 15 站：面向学生的极简 ≤10 字主标题 + 供教师参考的隐藏讲稿 act */
   var STOPS = [
-    { grp: '全景', shop: '整座工厂', term: '一次一块', keys: [], play: true, taskId: 'T2_HUMAN_LM',
+    { grp: '全景', shop: '整座工厂', term: '一次一块', keys: [], play: true,
       line: '一轮只生成一小块',
       act: '先看完整循环：已有文字→预测下一块→接到句尾→再来一次。只追踪句子变化，分词和向量等到各站再讲。' },
     { grp: '生产线', shop: '① 切料车间', term: '词元 · Token', keys: ['tok'], taskId: 'T3_TOKENIZER',
       line: '先把句子切成词元',
       act: '先完整呈现文字提问，再点切分展示词元与 Token ID；说明分词器独立在神经网络之外。' },
-    { grp: '生产线', shop: '② 编码车间', term: '词向量 · Vector', keys: ['vec'], taskId: 'T3B_VECTOR',
+    { grp: '生产线', shop: '② 编码车间', term: '词向量 · Vector', keys: ['vec'],
       line: '每个词变成数字坐标',
       act: '3 子页：① 人为设定的二维比喻；② 训练学习词向量数值；③ 4096 指一排 4096 个数，长度因模型而异。色条与相似度不是实测数据。' },
-    { grp: '生产线', shop: '③ 加工车间', term: '初始向量 → 上下文表示', keys: ['attn'], taskId: 'T3C_BLACKBOX',
+    { grp: '生产线', shop: '③ 加工车间', term: '初始向量 → 上下文表示', keys: ['attn'],
       line: '每个词元都在结合前文',
       act: '切换雨停后与落幕后的前文：查表初始向量相同，加工后的表示不同。只演示参数固定、前文不同，表示随之改变。训练调参数留到调旋钮站。分块与数值为极简示意。' },
-    { grp: '生产线', shop: '④ 出货车间', term: '概率与温度', keys: ['out'], taskId: 'T4_TEMP_CAMP',
+    { grp: '生产线', shop: '④ 出货车间', term: '概率与温度', keys: ['out'],
       line: '按概率与温度抽一词',
       act: '2 子页：① 句尾表示→输出层打分→Softmax与抽样；② 调生成温度，观察分布。低温不保证正确。' },
-    { grp: '预训练', shop: '你的迷你工厂', term: '空厂体验', keys: ['mini'], taskId: 'T5_NGRAM',
+    { grp: '预训练', shop: '你的迷你工厂', term: '空厂体验', keys: ['mini'],
       line: '未训练的工厂只吐乱码',
       act: '强调逻辑切换：前 5 站讲「正式生产线怎么用」，现在进入「研发试产区」看工厂怎么建、旋钮怎么从乱码拧准。' },
-    { grp: '预训练', shop: '原料仓库 → 试生产', term: '数据与预测 · 数次数', keys: ['data', 'guess'], taskId: 'T5_NGRAM',
+    { grp: '预训练', shop: '原料仓库 → 试生产', term: '数据与预测 · 数次数', keys: ['data', 'guess'],
       line: '数据决定模型的偏好',
       act: '主讲改数据看次数和预测变化；滑动窗口作为选看拓展，不把它讲成训练神经网络的前置步骤。' },
-    { grp: '预训练', shop: '对答案', term: '损失（Loss）', keys: ['loss'], taskId: 'T6_GD_RACE',
+    { grp: '预训练', shop: '对答案', term: '损失（Loss）', keys: ['loss'],
       line: '盖字考试，算分纠错',
       act: '用考卷对照卡 + −ln p 曲线，直观看到“拿正确答案给模型评分”；讲完可让全班公屏扣 1 确认进度。' },
-    { grp: '预训练', shop: '调旋钮', term: '梯度下降', keys: ['gd'], taskId: 'T6_GD_RACE',
+    { grp: '预训练', shop: '调旋钮', term: '梯度下降', keys: ['gd'],
       line: '根据误差，逐步调参数',
       act: '先看误差怎样指导一个参数的调整，再看网络中许多权重和偏置一起更新；生成时固定参数。' },
     { grp: '预训练', shop: '电力站', term: '亲手训练模型 · 算力', keys: ['gpu'], taskId: 'T7_TRAIN_LM',
       line: '训练、试写，再分享',
       act: '3 页工作台：页 1 选/粘贴/导入自己的文本；页 2 词元级神经网络透视训练与试玩；页 3 电力站算力震撼对比。' },
-    { grp: '加工车间', shop: '走进 ③ 加工车间', term: '注意力 · Transformer', keys: ['attn'], taskId: 'T8_ATTENTION',
+    { grp: '加工车间', shop: '走进 ③ 加工车间', term: '注意力 · Transformer', keys: ['attn'],
       line: '参考前文，更新自己的表示',
       act: '3 页图解：同一个他换前文→人物、动作、环境三路收集的比喻→注意力与前馈计算逐层加工。真实注意力头没有固定语义岗位。' },
-    { grp: '后训练 · 蒸馏', shop: '培训楼', term: '后训练与事实核查', keys: ['tune'], taskId: 'T9_QA_HALLU',
+    { grp: '后训练 · 蒸馏', shop: '培训楼', term: '后训练与事实核查', keys: ['tune'],
       line: '微调立规矩，警惕幻觉',
       act: '先讲后训练包括示范微调与反馈训练，再用预设问答展示补资料与核查。补资料按钮没有训练模型。' },
-    { grp: '后训练 · 蒸馏', shop: '徒弟小厂', term: '模型蒸馏', keys: ['distill'], taskId: 'T9B_DISTILL',
+    { grp: '后训练 · 蒸馏', shop: '徒弟小厂', term: '模型蒸馏', keys: ['distill'],
       line: '拓展：大模型带小徒弟',
       act: '2 页：预训练→后训练→评测部署；蒸馏为可选方法。师徒概率为示意，选模型按任务实测质量、速度与成本。' },
     { grp: '发布', shop: '你的迷你工厂', term: '发布你的模型', keys: ['mini'], taskId: 'T10_PUBLISH',
       line: '发布你的第一个模型',
       act: '起名字、写一句话简介、现场试玩，并展示到班级模型展厅；可进入进阶版真实微型 Transformer 训练工坊自由导入语料。' },
-    { grp: '收束', shop: '园区大门', term: '导演手册 · 下节课', keys: ['gate'], taskId: 'T10B_CHECKPOINT',
+    { grp: '收束', shop: '园区大门', term: '导演手册 · 下节课', keys: ['gate'],
       line: '懂原理，才能更好指挥 AI',
       act: '用生成、训练、可靠性三个问题自测收束，回顾三条原则，过渡到第 2 课摄影基础。' }
   ];
@@ -868,17 +856,12 @@ html, body { height: 100%; overflow: hidden; }
   })();
 
   /* ---------- 课堂互动统一桥接（彻底移除静态 Mock，全部走实时 DSH_BRIDGE） ---------- */
-  var DSH_STATE = { guessVotes: { A: 0, B: 0, C: 0 } };
   var dshModal = document.getElementById('dsh-modal');
   if (window.DSH_BRIDGE && window.DSH_BRIDGE.on) {
     window.DSH_BRIDGE.on('aggregate', function (d) {
       var items = (d.aggregate && d.aggregate.items) || [];
-      if (d.task_id === 'T1_GUESS') {
-        var c = (d.aggregate && d.aggregate.choices) || {};
-        DSH_STATE.guessVotes = { A: c.A || 0, B: c.B || 0, C: c.C || 0 };
-      }
       if (d.task_id === 'T3_TOKENIZER' && typeof window.L01_TOK_SET_SUBS === 'function') window.L01_TOK_SET_SUBS(items);
-      if (d.task_id === 'T1_RELAY' && typeof window.L01_RELAY_SET_SUBS === 'function') window.L01_RELAY_SET_SUBS(items);
+      if (d.task_id && d.task_id.indexOf('T1_RELAY') === 0 && typeof window.L01_RELAY_SET_SUBS === 'function') window.L01_RELAY_SET_SUBS(items, d.task_id);
     });
   }
   if (dshModal) {
@@ -888,12 +871,10 @@ html, body { height: 100%; overflow: hidden; }
   }
   function openCurrentBoard() {
     if (!window.DSH_BRIDGE) return;
-    if (!opening.hidden && openingPages[openingIndex].id === 'question-page') { window.DSH_BRIDGE.launchTask('T1_GUESS'); return; }
+    if (!opening.hidden && openingPages[openingIndex].id === 'question-page') { window.DSH_BRIDGE.openBoard(window.L01_RELAY_TASK_ID || 'T1_RELAY'); return; }
     if (!opening.hidden) { window.DSH_BRIDGE.openBoard('T0_SURVEY'); return; }
     var s = STOPS[cur];
-    var tid = (s && s.taskId) || 'T2_HUMAN_LM';
-    if (window.DSH_BRIDGE.role && window.DSH_BRIDGE.role() === 'teacher') window.DSH_BRIDGE.launchTask(tid);
-    else window.DSH_BRIDGE.openBoard(tid);
+    if (s && s.taskId) window.DSH_BRIDGE.openBoard(s.taskId);
   }
   document.getElementById('class-board-btn').addEventListener('click', openCurrentBoard);
 
@@ -907,6 +888,7 @@ html, body { height: 100%; overflow: hidden; }
     document.getElementById('sentence-loop').hidden = i > 0;
     document.getElementById('card').hidden = i <= 0;
     var s = STOPS[i], keys = s ? s.keys : [];
+    document.getElementById('class-board-btn').hidden = !(s && s.taskId);
     world.querySelectorAll('.sel').forEach(function (e) { e.classList.remove('sel'); });
     keys.forEach(function (k) { world.querySelectorAll('[data-key="' + k + '"]').forEach(function (e) { e.classList.add('sel'); }); });
     world.classList.toggle('focus', keys.length > 0);
@@ -951,16 +933,18 @@ html, body { height: 100%; overflow: hidden; }
   var openingPages = Array.from(opening.querySelectorAll('.open-page')), openingIndex = 0, demoBuilt = false;
   var openingOrder = [0, 3, 1, 2, 4];
   var qDemo = document.getElementById('q-demo'), toggleDemoBtn = document.getElementById('toggle-demo');
-  var openGuessBtn = document.getElementById('open-guess-board'), lastLocalGuess = null;
+  function ensureDemoBuilt() {
+    if (!demoBuilt && window.L01FIGS && window.L01FIGS[1]) {
+      window.L01FIGS[1](document.getElementById('fig-1'));
+      demoBuilt = true;
+    }
+  }
   toggleDemoBtn.addEventListener('click', function () {
     var open = qDemo.hidden;
-    if (open && !demoBuilt) { window.L01FIGS[1](document.getElementById('fig-1')); demoBuilt = true; }
+    if (open) ensureDemoBuilt();
     qDemo.hidden = !open;
     toggleDemoBtn.textContent = open ? '收起词语接龙' : '✨ 全班词语接龙';
   });
-  if (openGuessBtn) {
-    openGuessBtn.addEventListener('click', function () { window.DSH_BRIDGE.pushTask('T1_GUESS'); });
-  }
   var aiNotes = {
     tasks:'识别、预测、决策也是 AI 的任务，例如认出物体、预估需求、规划路线。',
     language:'今天：拆开语言大模型，看它怎样一个词元接一个词元地生成。',
@@ -980,6 +964,9 @@ html, body { height: 100%; overflow: hidden; }
     opening.hidden = inFactory; factory.hidden = !inFactory;
     openingPages.forEach(function (page, i) { page.hidden = i !== index; });
     opening.scrollTop = 0;
+    if (!inFactory && openingPages[index] && openingPages[index].id === 'question-page' && !qDemo.hidden) {
+      ensureDemoBuilt();
+    }
     if (inFactory) {
       select(0); fly(shot(0), 0);
       if (wasOpening && fromGesture && window.L01SFX) window.L01SFX.enterFactory();
@@ -988,15 +975,6 @@ html, body { height: 100%; overflow: hidden; }
     if (document.activeElement && document.activeElement.closest('[hidden]')) document.activeElement.blur();
   }
   opening.addEventListener('click', function (e) {
-    var guess = e.target.closest('[data-guess]');
-    if (guess) {
-      var ch = guess.dataset.guess;
-      opening.querySelectorAll('[data-guess]').forEach(function (g) { g.classList.toggle('on', g === guess); });
-      if (lastLocalGuess && lastLocalGuess !== ch && DSH_STATE.guessVotes[lastLocalGuess] > 0) DSH_STATE.guessVotes[lastLocalGuess]--;
-      if (lastLocalGuess !== ch && DSH_STATE.guessVotes[ch] != null) { DSH_STATE.guessVotes[ch]++; lastLocalGuess = ch; }
-      window.DSH_BRIDGE.record('T1_GUESS', 'student:guess_mechanism', { choice: ch });
-      return;
-    }
     var button = e.target.closest('[data-open]');
     if (button) showPage(Number(button.dataset.open), true);
   });

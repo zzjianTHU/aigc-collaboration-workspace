@@ -8,84 +8,37 @@
   "stages": [
     {
       "stage": 1,
-      "name": "课前小调查",
+      "name": "课前问卷",
       "task_ids": [
         "T0_SURVEY"
       ]
     },
     {
       "stage": 2,
-      "name": "开场直觉",
+      "name": "全班词语接龙",
       "task_ids": [
-        "T1_GUESS"
+        "T1_RELAY"
       ]
     },
     {
       "stage": 3,
-      "name": "词语接龙",
+      "name": "切词共创",
       "task_ids": [
-        "T1_RELAY",
-        "T2_HUMAN_LM"
+        "T3_TOKENIZER"
       ]
     },
     {
       "stage": 4,
-      "name": "切料与编码",
-      "task_ids": [
-        "T3_TOKENIZER",
-        "T3B_VECTOR",
-        "T3C_BLACKBOX"
-      ]
-    },
-    {
-      "stage": 5,
-      "name": "温度抽样",
-      "task_ids": [
-        "T4_TEMP_CAMP"
-      ]
-    },
-    {
-      "stage": 6,
-      "name": "原料与数数",
-      "task_ids": [
-        "T5_NGRAM"
-      ]
-    },
-    {
-      "stage": 7,
-      "name": "损失下山",
-      "task_ids": [
-        "T6_GD_RACE"
-      ]
-    },
-    {
-      "stage": 8,
-      "name": "电力站",
+      "name": "学生模型训练",
       "task_ids": [
         "T7_TRAIN_LM"
       ]
     },
     {
-      "stage": 9,
-      "name": "加工车间",
+      "stage": 5,
+      "name": "模型作品发布",
       "task_ids": [
-        "T8_ATTENTION"
-      ]
-    },
-    {
-      "stage": 10,
-      "name": "微调与蒸馏",
-      "task_ids": [
-        "T9_QA_HALLU",
-        "T9B_DISTILL"
-      ]
-    },
-    {
-      "stage": 11,
-      "name": "发布与收束",
-      "task_ids": [
-        "T10_PUBLISH",
-        "T10B_CHECKPOINT"
+        "T10_PUBLISH"
       ]
     }
   ],
@@ -441,299 +394,50 @@
       "board": "wall"
     },
     {
-      "task_id": "T1_GUESS",
-      "title": "AI 是怎么「写出」下一个字的？",
-      "desc": "先凭直觉选一个最接近你想法的选项，下课前回来揭晓。",
-      "kind": "choice",
-      "stage": 2,
-      "options": [
-        [
-          "A",
-          "A · 从题库里检索拼接"
-        ],
-        [
-          "B",
-          "B · 像人一样先理解再作答"
-        ],
-        [
-          "C",
-          "C · 按概率预测下一个词"
-        ]
-      ],
-      "correct_answer": "C",
-      "allow_resubmit": false,
-      "auto_lock_prev": true,
-      "url": "/lessons/L01-样张-工厂地图.html",
-      "board": "bar",
-      "timeout_sec": 120
-    },
-    {
       "task_id": "T1_RELAY",
-      "title": "活体接龙：续写下一句",
-      "desc": "接在老师给出的开头后面，写一句最戏剧化的发展。",
+      "title": "全班词语接龙（多轮共创）",
+      "desc": "接在老师给出的当前句子后面，输入你想接的 1 个词语（支持多轮连续发起）。",
       "kind": "text",
-      "stage": 3,
-      "placeholder": "输入你接下去的一个词或一句话",
+      "stage": 2,
+      "placeholder": "输入你想接的 1 个词语（1–6字）",
       "allow_resubmit": true,
       "auto_lock_prev": true,
-      "url": "/lessons/L01-样张-工厂地图.html",
       "board": "wall"
-    },
-    {
-      "task_id": "T2_HUMAN_LM",
-      "title": "人类语言模型：预测下一词",
-      "desc": "「雨停之后，天边出现了一道 ___」",
-      "kind": "choice",
-      "stage": 4,
-      "options": [
-        [
-          "彩虹",
-          "彩虹 · 写实"
-        ],
-        [
-          "极光",
-          "极光 · 浪漫"
-        ],
-        [
-          "裂缝",
-          "裂缝 · 反转"
-        ]
-      ],
-      "allow_resubmit": false,
-      "auto_lock_prev": true,
-      "board": "bar"
     },
     {
       "task_id": "T3_TOKENIZER",
-      "title": "切料车间：提交被切得最碎的词",
-      "desc": "测试一个词或热梗，填入它被切成的 token 块数，冲上全班「最碎榜」。",
-      "kind": "pair",
-      "stage": 5,
-      "pair_fields": [
-        "word",
-        "token_count"
-      ],
-      "pair_labels": [
-        "词条，如 strawberry",
-        "块数，如 3"
-      ],
-      "allow_resubmit": false,
+      "title": "提交一句想让全班切分的词或短句",
+      "desc": "在学生端输入一个词或短句。老师会选到大屏，一起猜测并观察词元切分。",
+      "kind": "text",
+      "stage": 3,
+      "allow_resubmit": true,
       "auto_lock_prev": true,
-      "url": "/lessons/assets/L01-tokenizer.js",
-      "board": "rank"
-    },
-    {
-      "task_id": "T3B_VECTOR",
-      "title": "初始向量与上下文表示",
-      "desc": "同一个已训练模型里，“苹果”在两段不同前文中：初始向量与加工后的表示有什么区别？",
-      "kind": "choice",
-      "stage": 6,
-      "options": [
-        [
-          "A",
-          "初始向量相同，上下文表示可以不同"
-        ],
-        [
-          "B",
-          "词表编号会随着句子改变"
-        ],
-        [
-          "C",
-          "每生成一句就重新训练词向量"
-        ]
-      ],
-      "correct_answer": "A",
-      "allow_resubmit": false,
-      "auto_lock_prev": true,
-      "board": "bar"
-    },
-    {
-      "task_id": "T3C_BLACKBOX",
-      "title": "加工车间：尚未训练会怎样？",
-      "desc": "神经网络参数刚随机初始化、还没学过文本时，生成结果通常是什么样？",
-      "kind": "choice",
-      "stage": 7,
-      "options": [
-        [
-          "乱码",
-          "A · 通常是不连贯的词元组合"
-        ],
-        [
-          "沉默",
-          "B · 拒绝回答/空白"
-        ],
-        [
-          "复读",
-          "C · 原样复读输入的句子"
-        ]
-      ],
-      "correct_answer": "乱码",
-      "allow_resubmit": false,
-      "auto_lock_prev": true,
-      "board": "bar"
-    },
-    {
-      "task_id": "T4_TEMP_CAMP",
-      "title": "温度抽样实验",
-      "desc": "记录你的组别与抽样结果，观察温度对「脑洞」的影响。",
-      "kind": "choice",
-      "stage": 8,
-      "options": [
-        [
-          "低温稳妥",
-          "低温组 · 稳妥"
-        ],
-        [
-          "高温脑洞",
-          "高温组 · 脑洞"
-        ]
-      ],
-      "allow_resubmit": false,
-      "auto_lock_prev": true,
-      "board": "bar"
-    },
-    {
-      "task_id": "T5_NGRAM",
-      "title": "原料与数数：选择片场剧本语料",
-      "desc": "选一套你最喜欢的语料风格，观察上下文长度 k 的变化。",
-      "kind": "choice",
-      "stage": 9,
-      "options": [
-        [
-          "文艺独白",
-          "文艺独白"
-        ],
-        [
-          "硬核科幻",
-          "硬核科幻"
-        ],
-        [
-          "悬疑对白",
-          "悬疑对白"
-        ],
-        [
-          "青春电影",
-          "青春电影"
-        ]
-      ],
-      "allow_resubmit": false,
-      "auto_lock_prev": true,
-      "board": "bar"
-    },
-    {
-      "task_id": "T6_GD_RACE",
-      "title": "损失与下山：调参挑战",
-      "desc": "提交你找到的最佳学习率 η 与到达谷底的步数。",
-      "kind": "pair",
-      "stage": 10,
-      "pair_fields": [
-        "eta",
-        "steps"
-      ],
-      "pair_labels": [
-        "学习率 η，如 0.35",
-        "收敛步数，如 5"
-      ],
-      "allow_resubmit": false,
-      "auto_lock_prev": true,
-      "board": "rank"
+      "board": "wall",
+      "placeholder": "输入词语或短句（最多 24 字）"
     },
     {
       "task_id": "T7_TRAIN_LM",
-      "title": "电力站 · 迷你模型训练与盲猜",
-      "desc": "完成小模型训练，贴出你的模型生成句供全班盲猜。",
+      "title": "亲手训练我的迷你模型",
+      "desc": "打开微模型训练工坊，选择语料、训练、试玩，再提交训练结果。",
       "kind": "model_pack",
-      "stage": 11,
+      "stage": 4,
       "url": "/lessons/L01-微模型训练工坊.html",
       "allow_resubmit": true,
       "auto_lock_prev": true,
-      "board": "gallery"
+      "board": "gallery",
+      "workshop_only": true
     },
     {
       "task_id": "T10_PUBLISH",
-      "title": "发布我的零号剧组迷你模型",
-      "desc": "给你的迷你语言模型起个片名和 Slogan，发布到班级展厅。",
+      "title": "发布我的迷你模型",
+      "desc": "打开微模型训练工坊，载入刚才的训练成果，为模型命名并提交作品。",
       "kind": "model_pack",
-      "stage": 12,
+      "stage": 5,
       "url": "/lessons/L01-微模型训练工坊.html",
       "allow_resubmit": true,
       "auto_lock_prev": false,
-      "board": "gallery"
-    },
-    {
-      "task_id": "T8_ATTENTION",
-      "title": "加工车间 · 上下文指代判断",
-      "desc": "摄影师走进漆黑的房间，他…… 这里的“他”指谁？",
-      "kind": "choice",
-      "stage": 13,
-      "options": [
-        [
-          "摄影师",
-          "摄影师"
-        ],
-        [
-          "导演",
-          "导演"
-        ]
-      ],
-      "correct_answer": "摄影师",
-      "allow_resubmit": false,
-      "auto_lock_prev": true,
-      "board": "bar"
-    },
-    {
-      "task_id": "T9_QA_HALLU",
-      "title": "培训楼 · 抓幻觉大赏投稿",
-      "desc": "贴出你抓到的最离谱、最一本正经胡说八道的 AI 回答。",
-      "kind": "text",
-      "stage": 14,
-      "placeholder": "贴出 AI 的原话 + 哪里不对",
-      "allow_resubmit": true,
-      "auto_lock_prev": true,
-      "board": "wall"
-    },
-    {
-      "task_id": "T9B_DISTILL",
-      "title": "徒弟小厂 · 导演派活测试",
-      "desc": "两种模型做字幕标点纠错都已通过质量测试，轻量模型更快且成本更低。这项批处理应优先选谁？",
-      "kind": "choice",
-      "stage": 15,
-      "options": [
-        [
-          "小模型",
-          "已通过测试的轻量模型"
-        ],
-        [
-          "大模型",
-          "成本更高的大模型"
-        ]
-      ],
-      "correct_answer": "小模型",
-      "allow_resubmit": false,
-      "auto_lock_prev": true,
-      "board": "bar"
-    },
-    {
-      "task_id": "T10B_CHECKPOINT",
-      "title": "园区大门 · 结课通关一句话",
-      "desc": "用一句话写下今天最颠覆你对 AI 认知的一个原理（将沉淀进你的成长档案）。",
-      "kind": "text",
-      "stage": 16,
-      "placeholder": "例如：原来 AI 不是查题库，而是按概率一个词元一个词元接出来的…",
-      "allow_resubmit": false,
-      "auto_lock_prev": false,
-      "board": "wall"
-    },
-    {
-      "task_id": "H01_HOMEWORK",
-      "title": "课后作业 · 我的第一份语料库",
-      "desc": "收集 20 句你喜欢的台词，说明它们适合训练哪一类语言模型。",
-      "kind": "homework",
-      "stage": 17,
-      "placeholder": "粘贴语料并写下你的说明",
-      "allow_resubmit": true,
-      "auto_lock_prev": false,
-      "board": "wall"
+      "board": "gallery",
+      "workshop_only": true
     }
   ]
 }
