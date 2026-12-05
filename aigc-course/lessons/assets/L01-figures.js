@@ -4,6 +4,10 @@
   var css = `
 .figwrap { width: 100%; }
 .fig { width: 100%; display: grid; gap: 20px; align-items: stretch; }
+.tf-story-head { display:flex; align-items:center; justify-content:space-between; gap:18px; font-size:23px; }
+.tf-story-head img { object-fit:cover; border-radius:12px; }
+.story-attn { gap:12px; }
+.story-attn svg { max-height:44vh; }
 .fig.two { grid-template-columns: minmax(0, 1fr) 300px; }
 .fig.half { grid-template-columns: 1fr 1fr; }
 .fig svg { width: 100%; height: auto; max-height: 45vh; display: block; }
@@ -297,6 +301,7 @@
       panes.forEach(function (p, i) { p.hidden = i !== idx; });
       [].forEach.call(wrap.querySelectorAll('.subtab'), function (b, i) { b.classList.toggle('on', i === idx); });
       if (defs[idx] && defs[idx].onShow) defs[idx].onShow();
+      var layer = wrap.closest('.ch-layer'); if (layer) layer.scrollTop = 0;
     }
     wrap.querySelector('.subtabs').addEventListener('click', function (e) {
       var b = e.target.closest('.subtab'); if (b) switchTo(+b.dataset.sub);
@@ -324,7 +329,7 @@
     }
   };
 
-  /* 词元级 2-Token 上下文神经网络（真实 SGD 交叉熵反向传播，供第 10 站和第 14 站共用） */
+  /* 词元级 2-Token 上下文神经网络（真实 SGD 交叉熵反向传播，供训练站和发布站共用） */
   function tokText(str) {
     if (window.L01TOKENIZER && window.L01TOKENIZER.encode) return window.L01TOKENIZER.encode(str).map(function (x) { return x.text; });
     return str.split('');
@@ -883,13 +888,14 @@
       { label: '参数状态 C', short: '最后位置 → 出货', hint: '这些数字只是示意。生成时不会一边写句子，一边拧动参数旋钮。', vec: [-0.62, 0.15, 0.93, -0.78, -0.25, 0.86, 0.71, -0.84, 0.44, 0.90], angles: [72, 24, -70, -12, 60, 48, -22, -58, 36, 15, -75, 10, 45, 68, -50] }
     ];
     var idx = 0;
+    var inputs = [['雨停后','天边','出现'],['落幕后','舞台','出现']];
     var f = put(w, '<div class="fig two">' +
       '<svg class="nn-svg" viewBox="0 0 820 330" role="img" aria-label="神经网络立体参数旋钮示意图"></svg>' +
       '<div class="fpanel fside">' +
-      '<div class="def-box"><b>旋钮在干嘛？</b>网络用这些参数逐层加工，让<b>每个词元位置</b>得到上下文表示。<br><b>训练时调参数，生成时参数固定。</b></div>' +
+      '<div class="def-box"><b>生成：参数保持固定</b>换一句前文，网络用同一套参数计算。<br>每个位置都得到一排新数字。</div>' +
       '<p class="flabel" style="margin:2px 0 0">最后位置的上下文表示</p>' +
       '<div class="fout mono nn-sc" style="font-size:15.5px;line-height:1.55;min-height:4.4em"></div>' +
-      '<div class="fbtns"><button type="button" class="fbtn" data-a="turn">🎛 模拟调整参数</button><button type="button" class="fbtn ghost" data-a="reset">复原</button></div></div></div>');
+      '<div class="fbtns"><button type="button" class="fbtn" data-a="turn">换一句前文</button><button type="button" class="fbtn ghost" data-a="reset">复原</button></div></div></div>');
 
     function dial(cx, cy, ang) {
       var rad = (ang - 90) * Math.PI / 180;
@@ -910,15 +916,15 @@
       // 左侧输入向量
       h += '<text x="26" y="54" font-size="15" fill="#9097ad">词向量进入</text>' +
         '<g class="mono" font-size="15" fill="#8fb0ff">' +
-        '<text x="26" y="122">雨停后 [0.2, −1.3…]</text><text x="26" y="170">天边　 [1.1,  0.4…]</text><text x="26" y="218">出现　 [−0.5, 0.9…]</text></g>' +
+        '<text x="26" y="122">' + inputs[idx][0] + (idx ? ' [0.7, 0.1…]' : ' [0.2, −1.3…]') + '</text><text x="26" y="170">' + inputs[idx][1] + (idx ? ' [−0.3, 0.8…]' : ' [1.1, 0.4…]') + '</text><text x="26" y="218">出现 [−0.5, 0.9…]</text></g>' +
         '<line x1="218" y1="165" x2="256" y2="165" stroke="#9097ad" stroke-width="3" marker-end="url(#f6a)"/>';
       // 中间 3 层神经网络面板 + 15 个真实立体旋钮
       h += '<rect x="264" y="34" width="356" height="258" rx="16" fill="#0c0f18" stroke="rgba(255,196,107,.45)" stroke-width="2"/>' +
-        '<text x="442" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="#ffc46b">多层神经网络 · 参数旋钮（' + p.label + '）</text>';
+        '<text x="442" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="#ffc46b">多层神经网络 · 参数旋钮（' + '固定参数' + '）</text>';
       for (var r = 0; r < 3; r++) {
         var cy = 104 + r * 72;
         h += '<rect x="280" y="' + (cy - 28) + '" width="324" height="56" rx="10" fill="rgba(255,196,107,.06)" stroke="rgba(255,255,255,.08)"/>';
-        for (var c = 0; c < 5; c++) h += dial(314 + c * 64, cy, p.angles[r * 5 + c]);
+        for (var c = 0; c < 5; c++) h += dial(314 + c * 64, cy, PRESETS[0].angles[r * 5 + c]);
       }
       h += '<text x="442" y="314" text-anchor="middle" font-size="14" fill="#9097ad">极简示意：每个位置都有输出；数值和分块均为教学预设</text>';
       // 右侧纯高维目标向量输出卡片（不提前打分，避免与出货车间重复）
@@ -926,7 +932,7 @@
         '<rect x="662" y="46" width="144" height="234" rx="14" fill="#0c0f18" stroke="rgba(63,224,160,.45)" stroke-width="1.8"/>' +
         '<text x="734" y="74" text-anchor="middle" font-size="15" font-weight="800" fill="#eef0f6">各位置的表示</text>' +
         '<text x="734" y="96" text-anchor="middle" font-size="12" fill="#8fb0ff">每排仅画出部分数字</text>';
-      ['雨停后', '天边', '出现'].forEach(function(word, row) {
+      inputs[idx].forEach(function(word, row) {
         var y = 119 + row * 38;
         h += '<text x="674" y="' + y + '" font-size="11" fill="' + (row === 2 ? '#ffc46b' : '#9097ad') + '">' + word + '</text>';
         for (var b = 0; b < 7; b++) h += '<rect x="' + (718 + b * 11) + '" y="' + (y-12) + '" width="8" height="18" rx="2" fill="' + vecCol(p.vec[(b+row)%p.vec.length]) + '"/>';
@@ -935,11 +941,11 @@
       h += '<text x="734" y="242" text-anchor="middle" font-size="12" fill="#ffc46b">取最后位置</text>' +
         '<text x="734" y="264" text-anchor="middle" font-size="12" fill="#3fe0a0">送往 ④ 出货车间 →</text>';
       $(f, '.nn-svg').innerHTML = h;
-      $(f, '.nn-sc').innerHTML = '<b style="color:var(--warm)">' + preview + '</b><br><span style="font-size:13.5px;color:var(--fg);font-family:var(--sans)">' + p.hint + '</span>';
+      $(f, '.nn-sc').innerHTML = '<b style="color:var(--warm)">' + preview + '</b><br><span style="font-size:13.5px;color:var(--fg);font-family:var(--sans)">' + '「出现」的初始向量相同，前文不同，算出的上下文表示不同。' + '</span>';
     }
     f.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.a === 'turn') { idx = (idx + 1) % PRESETS.length; draw(); }
+      if (b.dataset.a === 'turn') { idx = 1 - idx; draw(); }
       else if (b.dataset.a === 'reset') { idx = 0; draw(); }
     });
     draw();
@@ -1105,9 +1111,9 @@
           var box = put(p, '<div class="fig half">' +
             '<div class="fpanel"><p class="flabel">原始训练剧本（点右侧按钮可改写数据！）</p><div class="sc-list"></div>' +
             '<p class="fnote">试着把第 3 句的「他」改成「她」，观察右边统计表如何立刻变化。</p></div>' +
-            '<div class="fpanel fside"><div class="def-box"><b>统计查表法（N-gram）</b>：神经网络出现前最古老的办法——不调参数，直接数「前文后面跟过几次什么字」，做成一张表。</div>' +
+            '<div class="fpanel fside"><div class="def-box"><b>统计查表法（N-gram）</b>：先用数次数的小实验，观察数据怎样影响预测；它不是后面神经网络的训练步骤。</div>' +
             '<table class="stat-tbl"><thead><tr><th>看到的前文</th><th>下一个字</th><th>出现次数</th><th>查表概率</th></tr></thead><tbody class="st-body"></tbody></table>' +
-            '<div class="fbtns"><button type="button" class="fbtn" data-next="1">下一步：看滑动窗口与过拟合 →</button></div></div></div>');
+            '<div class="fbtns"><button type="button" class="fbtn" data-next="1">选看：窗口大小会怎样？ →</button></div></div></div>');
           function draw() {
             var he = lines.filter(function (x) { return x.pron === '他'; }).length, she = 4 - he;
             $(box, '.sc-list').innerHTML = lines.map(function (l, i) {
@@ -1126,7 +1132,7 @@
         }
       },
       {
-        label: '② 滑动窗口放大镜（看前 1/2/5 字与过拟合）',
+        label: '② 选看：窗口大小与候选变化',
         build: function (p) {
           var curKey = window.L01_USER_MODEL.corpusKey || 'art', curK = 2, seq = '', lastCtx = '', lastNext = '', lastCands = [];
           var f = put(p, '<div class="fig two">' +
@@ -1138,7 +1144,7 @@
             '<div class="fbtns">' + Object.keys(CORPORA).map(function (k) { return '<button class="fbtn ghost' + (k === curKey ? ' on' : '') + '" data-c="' + k + '">' + CORPORA[k].name + '</button>'; }).join('') + '</div>' +
             '<div class="fbtns"><button class="fbtn ghost" data-k="1">看前 1 字</button><button class="fbtn ghost on" data-k="2">看前 2 字</button><button class="fbtn ghost" data-k="5">看前 5 字</button></div>' +
             '<div class="fbtns"><button class="fbtn" data-a="step">单步接 1 字</button><button class="fbtn ghost" data-a="all">连写一整句</button></div>' +
-            '<p class="fnote">看太短不通顺，看太长变背书（过拟合），表格还存不下——所以必须改用神经网络！</p></div></div>');
+            '<p class="fnote">短窗口遗漏线索；长窗口在小语料里可能匹配太少。是否过拟合，还要用没见过的数据检验。</p></div></div>');
           function findMatches(text, ctx) { var list = []; for (var i = 0; i + ctx.length < text.length; i++) if (text.substr(i, ctx.length) === ctx) list.push(text[i + ctx.length]); return list; }
           function stepOnce() {
             var text = CORPORA[curKey].text, k = Math.min(curK, seq.length), ctx = seq.slice(-k), cands = findMatches(text, ctx);
@@ -1155,11 +1161,11 @@
             var uniq = []; lastCands.forEach(function (c) { if (uniq.indexOf(c) < 0) uniq.push(c); });
             var why = curK === 1
               ? '（只看这 1 个字，完全忘了前面说的场景，很容易跑偏！）'
-              : (uniq.length === 1 ? '（只有唯一一条路，只能一字不差背诵原文！）' : '（既接得住开头，又能组合出新句子）');
+              : (uniq.length === 1 ? '（这一步只有一个候选，容易沿着原文继续。）' : '（既接得住开头，又能组合出新句子）');
             $(f, '.win-inspect').innerHTML = '<small>刚刚这一步的查表透视</small>盯着金框 <b>「' + esc(lastCtx) + '」</b>：剧本里共匹配 <b>' + lastCands.length + ' 次</b>（后跟：' + uniq.slice(0, 6).map(function (c) { return '「' + esc(c) + '」'; }).join(' ') + '）→ 选出 <b style="color:var(--g)">「' + esc(lastNext) + '」</b>' + why;
             var copied = curK >= 5 || (seq.length >= 14 && text.indexOf(seq) >= 0), tag = $(f, '.win-tag');
             tag.className = 'ftag win-tag ' + (copied ? 'bad' : (curK === 1 ? 'warm' : 'ok'));
-            tag.textContent = copied ? '唯一匹配：过拟合背书' : (curK === 1 ? '视野太窄：忘了前文易跑偏' : '多种分支：新组合句子');
+            tag.textContent = copied ? '本例匹配少：容易照抄' : (curK === 1 ? '视野太窄：忘了前文易跑偏' : '多种分支：新组合句子');
           }
           function resetRun(autoFull) {
             var text = CORPORA[curKey].text, seed = CORPORA[curKey].seed || text.slice(0, 4);
@@ -1241,7 +1247,7 @@
       '<g class="mono" font-size="13" fill="#9097ad"><text x="' + px(0) + '" y="268" text-anchor="middle">0</text><text x="' + px(3) + '" y="268" text-anchor="middle">3（最低点）</text><text x="' + px(6) + '" y="268" text-anchor="middle">6</text></g>' +
       '<path d="' + d + '" fill="none" stroke="#ffc46b" stroke-width="4"/><g class="tr"></g><circle class="ball" r="12" fill="#3fe0a0" stroke="#06120d" stroke-width="2"/></svg></div>' +
       '<div class="fpanel fside" style="gap:9px">' +
-      '<div class="def-box"><b>为什么讲步长？</b>「往哪拧、每步迈多大」正是今天顶尖 AI 研发工程师每天在攻关的核心！像<b>盲拧保险箱听声音</b>，哪边更接近开锁就往哪拧。</div>' +
+      '<div class="def-box"><b>为什么讲步长？</b>先根据误差计算下降方向，再调整参数。<b>学习率决定每步调多大。</b>这张碗形图只演示一个参数。</div>' +
       '<p class="flabel" style="margin:0">自动下山 · 选学习率 η（步长）</p>' +
       '<div class="fbtns"><button class="fbtn ghost" data-e="0.1">0.1 偏慢</button><button class="fbtn ghost on" data-e="0.25">0.25 稳步</button><button class="fbtn ghost" data-e="0.45">0.45 快速</button><button class="fbtn ghost" data-e="1">1.0 震荡</button></div>' +
       '<div class="fout mono" style="font-size:14.5px;min-height:4.8em"></div><div class="gd-stat"></div>' +
@@ -1259,7 +1265,7 @@
       $(f, '.fout').innerHTML = log.slice(-4).join('<br>');
       var loss = (wv - 3) * (wv - 3), st = $(f, '.gd-stat');
       if (eta >= 1 && n >= 2) st.innerHTML = '<span class="ftag bad">步长过大：旋钮在两侧猛甩震荡</span>';
-      else if (loss < 0.06) st.innerHTML = '<span class="ftag ok">已拧到最低点！损失 ≈ 0</span>';
+      else if (loss < 0.06) st.innerHTML = '<span class="ftag ok">玩具例子已到谷底；真实训练未必归零</span>';
       else st.innerHTML = '';
       [].forEach.call(f.querySelectorAll('[data-e]'), function (b) { b.classList.toggle('on', +b.dataset.e === eta); });
     }
@@ -1277,6 +1283,22 @@
       } else re();
     });
     re();
+  };
+
+  // 从一个旋钮放大到整个网络：沿用原有下山实验，不增加一个独立站点。
+  var drawOneDial = F[11];
+  F[11] = function(w) {
+    makeSubPages(w,[{label:'① 一个旋钮：按误差调整',build:drawOneDial},{label:'② 一张网络：许多参数一起调',build:function(p){
+      var phase=0;
+      var f=put(p,'<div class="fig story-attn"><div class="fbtns"><span class="ftag warm">训练：预测 → 对答案 → 调参数</span><button class="fbtn" data-step>看预测</button><button class="fbtn ghost" data-reset>重来</button></div><svg viewBox="0 0 840 330" role="img" aria-label="神经网络连接权重和节点偏置在训练时更新"></svg><div class="fbtns"><span class="ftag ok">圈 = 计算单元；连线权重、节点偏置 = 参数</span><a class="fbtn ghost" href="https://playground.tensorflow.org/" target="_blank" rel="noopener noreferrer">选看：神经网络操场 ↗</a></div><p class="fnote">极简示意，非真实训练结果。向量维度是一排数字的长度，参数量是整台机器的可调数值总数。</p></div>');
+      function draw(){var h='',xs=[70,300,530,760],ys=[[115,185,255],[85,155,225],[85,155,225],[115,185,255]],adjust=phase===3;
+        for(var l=0;l<3;l++)ys[l].forEach(function(y,i){ys[l+1].forEach(function(yy,j){var v=(i*3+j+l+(adjust?2:0))%5;h+='<line x1="'+xs[l]+'" y1="'+y+'" x2="'+xs[l+1]+'" y2="'+yy+'" stroke="'+(v<2?'#80a7ff':'#ffc46b')+'" stroke-width="'+(1+v)+'" opacity=".55"/>';});});
+        xs.forEach(function(x,l){ys[l].forEach(function(y,i){h+='<circle cx="'+x+'" cy="'+y+'" r="22" fill="#151b2b" stroke="'+(adjust&&l?'#3fe0a0':'#80a7ff')+'" stroke-width="3"/>';if(l)h+='<text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" style="font-size:16px;fill:#eef0f6">'+(adjust?'b′':'b')+'</text>';});});
+        ['输入数字','计算','计算','预测'].forEach(function(t,i){h+='<text x="'+xs[i]+'" y="32" text-anchor="middle" style="font-size:23px;fill:#eef0f6">'+t+'</text>';});
+        var captions=['先用当前参数做一次预测。','预测：给候选词元分配概率。','对答案：训练文本里的下一词元，获得的概率够高吗？','根据误差计算更新方向：连线权重和节点偏置一起调整。'];
+        h+='<text x="420" y="314" text-anchor="middle" style="font-size:21px;fill:#3fe0a0">'+captions[phase]+'</text>';$(f,'svg').innerHTML=h;$(f,'[data-step]').textContent=['看预测','对答案','调整参数','再预测一次'][phase];}
+      f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;phase=b.hasAttribute('data-reset')?0:(phase+1)%4;draw();});draw();
+    }}]);
   };
 
   /* 12 亲手训练模型 + 电力站（3 页：准备原料 -> 透视训练与试玩 -> 电力站算力对比） */
@@ -1622,7 +1644,7 @@
             '<button type="button" class="fbtn green" data-a="play" style="padding:8px 12px">生成一句</button></div>' +
             '<div style="display:flex;align-items:center;gap:8px"><span class="fnote" style="white-space:nowrap">温度 <b class="t-val" style="color:var(--warm)">0.7</b></span><input class="play-temp" type="range" min="0.4" max="1.6" step="0.1" value="0.7" aria-label="试玩温度"></div>' +
             '<div class="fout play-out" style="font-size:15px;min-height:2.8em;background:#090c14;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px"></div></div>' +
-            '<button type="button" class="fbtn ghost" data-subnext="2">下一步：看电力站算力对比 →</button></div></div>');
+            '<button type="button" class="fbtn ghost" data-subnext="2">选看：算力对比 →</button></div></div>');
 
           ui.svg = $(box, '.tr-svg');
           ui.scan = $(box, '.scan-line');
@@ -1681,7 +1703,7 @@
         }
       },
       {
-        label: '③ 电力站：为什么大模型这么吃算力？',
+        label: '③ 选看：大模型需要多少算力？',
         onShow: updatePowerCards,
         build: function (p) {
           var box = put(p, '<div class="fig" style="gap:14px">' +
@@ -1702,118 +1724,60 @@
     ]);
   };
 
-  /* 13 注意力 + Transformer（2 页：页 1 注意力与 Softmax 两处用途，页 2 多层堆叠成 Transformer） */
+  /* 13 三步图解：同一个他 → 多路收集 → 多层加工。示意而非实测注意力。 */
   F[13] = function (w) {
+    var person = 0, mood = 0, redrawHeads = function() {};
+    var people = ['摄影师', '导演'], rooms = ['漆黑', '明亮'];
+    var colors = ['#ffc46b', '#80a7ff', '#3fe0a0'];
+    function text(x,y,s,size,color,anchor) { return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'middle')+'" style="fill:'+(color||'#eef0f6')+';font-size:'+(size||22)+'px">'+s+'</text>'; }
+    function box(x,y,width,height,color) { return '<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" rx="14" fill="'+color+'12" stroke="'+color+'" stroke-width="2"/>'; }
+    function sentence() { return [people[person], '走进', rooms[mood]+'的房间', '，', '他']; }
+    function row(y) { return sentence().map(function(t,i){ var x=[94,252,440,580,700][i];return (i===4?box(x-40,y-32,80,48,'#ffc46b'):'')+text(x,y,t,i===4?28:24,i===4?'#ffc46b':'#eef0f6');}).join(''); }
+    function note() { return '<p class="fnote">教学比喻：分块、连线为示意；真实的头由训练学出，没有固定的“人物／氛围”岗位。</p>'; }
     makeSubPages(w, [
-      {
-        label: '① 注意力机制（Attention）',
-        build: function (p, goSub) {
-          var SETS = {
-            cam: {toks:['摄影师','接过','分镜','，','他'],def:4,att:{4:{0:.62,1:.12,2:.16,3:.02,4:.08}}},
-            end: {toks:['导演','改完','结局','，','他'],def:4,att:{4:{0:.64,1:.14,2:.12,3:.02,4:.08}}},
-            agent: {toks:['特工','举起','手枪','，','他'],def:4,att:{4:{0:.65,1:.12,2:.13,3:.02,4:.08}}},
-            vest: {toks:['反派','穿好','防弹衣','，','他'],def:4,att:{4:{0:.63,1:.13,2:.14,3:.02,4:.08}}}
-          };
-          var curSet = 'cam', focusIdx = 4;
-          var f = put(p, '<div class="fig two"><svg viewBox="0 0 840 315" role="img" aria-label="注意力连线示意"></svg>' +
-            '<div class="fpanel fside" style="gap:9px">' +
-            '<div class="def-box"><b>注意力机制（Attention）</b>：当前词按相关程度汇集<b>当前位置及前文</b>的信息。多头可以学习不同的关联方式。</div>' +
-            '<p class="flabel" style="margin:2px 0 0">切换前文，看看「他」参考谁</p>' +
-            '<div class="fbtns"><button type="button" class="fbtn ghost on" data-s="cam">摄影师接分镜</button><button type="button" class="fbtn ghost" data-s="end">导演改结局</button></div>' +
-            '<div class="fout" style="font-size:15.5px;min-height:2.2em"></div>' +
-            '<div class="def-box" style="border-left-color:#3fe0a0;font-size:12.5px"><b>Softmax 的两处用途</b>：这里得到<b>阅读权重</b>；出货车间得到<b>下一词概率</b>。各自加起来都是 1。</div>' +
-            '<button type="button" class="fbtn" data-subnext="1">下一步：堆叠成 Transformer →</button></div></div>');
-          function weightsOf(s, idx) {
-            if (s.att[idx]) return s.att[idx];
-            var wm = {}, total = 0; for (var k = 0; k <= idx; k++) { wm[k] = k === idx ? .45 : .55 / idx; total += wm[k]; } Object.keys(wm).forEach(function(k){wm[k] /= total;}); return wm;
-          }
-          function draw() {
-            var s = SETS[curSet], toks = s.toks, n = toks.length, step = Math.min(76, 760 / n), x0 = (840 - (n - 1) * step) / 2, y = 236;
-            var wm = weightsOf(s, focusIdx), xi = function (i) { return x0 + i * step; };
-            var h = '<rect x="1" y="1" width="838" height="313" rx="18" fill="#12151f" stroke="rgba(255,255,255,.12)"/><text x="420" y="40" text-anchor="middle" font-size="17" fill="#9097ad">单个注意力头示意 · 分块与权重为预设 · 后文不可见</text>';
-            Object.keys(wm).forEach(function (k) {
-              var i = +k, wt = wm[k], a = xi(focusIdx), b = xi(i), top = i === focusIdx ? y - 86 : y - 42 - Math.abs(a - b) * .38;
-              var path = i === focusIdx ? 'M' + (a - 14) + ' ' + (y - 30) + ' Q' + a + ' ' + top + ' ' + (a + 14) + ' ' + (y - 30) : 'M' + a + ' ' + (y - 30) + ' Q' + (a + b) / 2 + ' ' + top + ' ' + b + ' ' + (y - 30);
-              h += '<path d="' + path + '" fill="none" stroke="#ffc46b" stroke-linecap="round" stroke-width="' + (1.5 + wt * 24) + '" opacity="' + (.3 + wt * .85) + '"/>';
-              if (wt >= .08) h += '<text class="mono" x="' + b + '" y="' + (y - 44 - (wt > .3 ? 14 : 4)) + '" text-anchor="middle" font-size="18" fill="#ffc46b">' + wt.toFixed(2) + '</text>';
-            });
-            toks.forEach(function (t, i) {
-              var me = i === focusIdx, hot = (wm[i] || 0) >= .2, bw = Math.min(64, step - 6);
-              h += '<g class="attn-tok" data-i="' + i + '" opacity="' + (i > focusIdx ? '.3' : '1') + '"><rect x="' + (xi(i) - bw / 2) + '" y="' + (y - 28) + '" width="' + bw + '" height="48" rx="10" fill="' + (me ? '#3fe0a0' : hot ? '#ffc46b' : '#1a1e2c') + '" stroke="rgba(255,255,255,.2)"/>' +
-                '<text x="' + xi(i) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="' + (t.length >= 3 ? 17 : 21) + '" font-weight="700" fill="' + (me || hot ? '#0b0d13' : '#eef0f6') + '">' + t + '</text></g>';
-            });
-            h += '<text x="420" y="' + (y + 48) + '" text-anchor="middle" font-size="14.5" fill="#3fe0a0">当前词：「' + toks[focusIdx] + '」（点击句子中任意词可切换视线）</text>';
-            $(f, 'svg').innerHTML = h;
-            var top3 = Object.keys(wm).map(function (i) { return [wm[i], toks[+i]]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 3);
-            $(f, '.fout').innerHTML = '当前重点参考：<b style="color:var(--warm);white-space:nowrap">' + top3[0][1] + ' ' + Math.round(top3[0][0]*100) + '%</b>';
-            [].forEach.call(f.querySelectorAll('[data-s]'), function (b) { b.classList.toggle('on', b.dataset.s === curSet); });
-          }
-          f.addEventListener('click', function (e) {
-            var tok = e.target.closest('.attn-tok'); if (tok) { focusIdx = +tok.dataset.i; draw(); return; }
-            var b = e.target.closest('button'); if (!b) return;
-            if (b.dataset.s) { curSet = b.dataset.s; focusIdx = SETS[curSet].def; draw(); }
-            else if (b.dataset.subnext) goSub(1);
-          });
-          draw();
+      {label:'① 同一个「他」，换了前文呢？', build:function(p,goSub){
+        var revealed=false;
+        var f=put(p,'<div class="fig story-attn"><div class="fbtns"><button class="fbtn ghost" data-change="person">换个人物</button><button class="fbtn ghost" data-change="mood">换个环境</button><button class="fbtn" data-reveal>揭晓线索</button></div><svg viewBox="0 0 840 360" role="img" aria-label="前文人物和环境改变时，他的上下文表示改变"></svg><div class="fbtns"><span class="ftag warm">参数固定 · 前文不同，表示不同</span><button class="fbtn ghost" data-next>看看不同视角 →</button></div>'+note()+'</div>');
+        function draw(){
+          var h=row(52);
+          h+=box(50,112,230,160,colors[0])+text(165,145,'他指谁？',20,colors[0]);
+          // 片场人物：取景框、人物轮廓；文字和图一起给线索。
+          h+='<circle cx="165" cy="183" r="17" fill="#ffc46b"/><path d="M126 227 Q165 190 204 227" fill="none" stroke="#ffc46b" stroke-width="12" stroke-linecap="round"/>';
+          h+=text(165,252,revealed?people[person]:'先猜一猜',23);
+          h+=box(304,112,230,160,colors[1])+text(419,145,'环境带来什么感觉？',18,colors[1]);
+          h+='<rect x="390" y="163" width="58" height="68" rx="4" fill="'+(mood?'#ffdc9d':'#101625')+'" stroke="#80a7ff" stroke-width="3"/><circle cx="438" cy="201" r="3" fill="#80a7ff"/>';
+          h+=text(419,252,revealed?(mood?'可能更轻松':'可能更紧张'):'还有别的可能吗？',20);
+          h+=box(570,128,222,128,colors[2])+text(681,162,'「他」的新表示',22,colors[2]);
+          for(var j=0;j<8;j++)h+='<rect x="'+(598+j*21)+'" y="186" width="15" height="34" rx="3" fill="'+colors[(j+(revealed?person+mood:0))%3]+'" opacity="'+(revealed?(.4+(j*7+person*3+mood*5)%6/10):.25)+'"/>';
+          if(revealed)h+='<path d="M165 285 Q270 330 575 235 M419 285 Q490 320 575 235" fill="none" stroke="#3fe0a0" stroke-width="3"/>';
+          h+=text(420,347,revealed?'字还是「他」，带上的上下文信息变了。':'只看「他」，能知道他是谁、身处怎样的场景吗？',22);
+          $(f,'svg').innerHTML=h;
+          $(f,'[data-reveal]').textContent=revealed?'收起线索':'揭晓线索';
         }
-      },
-      {
-        label: '② 塔吊叠大楼：堆叠成 Transformer',
-        build: function (p) {
-          var LAYERS = [
-            {tag:'输入 · 每个词元一排数字',name:'从初始向量出发',desc:'查表取出词向量，并让计算考虑词元的位置。',ex:'同一词元，初始向量相同',c:'#8fb0ff'},
-            {tag:'一层加工 · 注意力 + 前馈计算',name:'参考前文，更新表示',desc:'注意力负责汇集相关信息；前馈计算进一步加工每个位置的表示。',ex:'每个位置都有自己的表示',c:'#3fe0a0'},
-            {tag:'多层加工 · 继续更新各位置',name:'重复多层，逐步加工',desc:'上一层的结果交给下一层。各层各头的作用由训练形成。',ex:'没有规定某层专管语法或情绪',c:'#ffc46b'},
-            {tag:'输出 · 交给词表评分层',name:'取句尾表示，预测下一词',desc:'生成时用最后位置的表示算下一词概率，再把新词元接回输入。',ex:'参数固定，继续计算',c:'#c3b0ff'}
-          ];
-          var cur = 1;
-          var box = put(p, '<div class="fig two">' +
-            '<div class="fpanel" style="display:flex;flex-direction:column;gap:8px">' +
-            '<p class="flabel" style="margin:0">点击右侧步骤，看每个词元的表示如何逐层加工</p>' +
-            '<svg class="tf-crane-svg" viewBox="0 0 760 300" role="img" aria-label="塔吊吊装集装箱盖成Transformer摩天大楼"></svg></div>' +
-            '<div class="fpanel fside">' +
-            '<div class="tf-namesake"><a href="https://www.hasbropulse.com/product/transformers-studio-series-mtmte-collection-the-transformers-the-movie-leader-class-optimus-prime/G22505L00" target="_blank" rel="noopener noreferrer" title="图片来源：Hasbro Pulse"><img src="assets/L01-optimus-prime.jpg" alt="变形金刚擎天柱，作为 Transformer 名称的趣味联想" width="96" height="108"></a><div><b>Transformer</b><p>注意力 + 前馈计算<br>组成模块，重复多层。</p><p style="font-size:11px">配图：变形金刚 · 名字联想<br>图片来源：Hasbro</p></div></div>' +
-            '<p class="flabel" style="margin:4px 0 0">当前加工步骤</p>' +
-            '<div class="fout tf-desc" style="font-size:16px;line-height:1.6;min-height:4.4em"></div>' +
-            '<span class="ftag warm tf-ex" style="align-self:flex-start"></span>' +
-            '<div class="tf-reference"><a class="fbtn ghost" href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener noreferrer">打开真实 Transformer ↗</a><small>GPT-2 实例：词向量 → 注意力 → 下一词</small></div></div></div>');
-          function draw() {
-            var it = LAYERS[cur];
-            var h = '<rect x="1" y="1" width="758" height="298" rx="16" fill="#10131e" stroke="rgba(255,255,255,.11)"/>';
-            // 左侧塔吊（吊装“注意力+旋钮”集装箱）
-            h += '<line x1="68" y1="274" x2="68" y2="34" stroke="#ffc46b" stroke-width="6" stroke-linecap="round"/>' +
-              '<line x1="56" y1="274" x2="80" y2="274" stroke="#ffc46b" stroke-width="5"/>' +
-              '<line x1="34" y1="42" x2="296" y2="42" stroke="#ffc46b" stroke-width="5" stroke-linecap="round"/>' +
-              '<line x1="68" y1="22" x2="240" y2="42" stroke="rgba(255,196,107,.55)" stroke-width="2"/>' +
-              '<line x1="210" y1="42" x2="210" y2="96" stroke="#9097ad" stroke-width="2" stroke-dasharray="4 3"/>' +
-              '<rect x="128" y="96" width="164" height="62" rx="10" fill="rgba(255,196,107,.16)" stroke="#ffc46b" stroke-width="2"/>' +
-              '<text x="210" y="122" text-anchor="middle" font-size="14" font-weight="800" fill="#ffc46b">注意力 + 前馈计算</text>' +
-              '<text x="210" y="143" text-anchor="middle" font-size="12" fill="#eef0f6">打包成 1 个标准集装箱</text>' +
-              '<path d="M298 128 H346" stroke="#ffc46b" stroke-width="2.5" stroke-dasharray="6 4"/>' +
-              '<text x="210" y="188" text-anchor="middle" font-size="12.5" fill="#9097ad">像盖摩天大楼一样</text>' +
-              '<text x="210" y="208" text-anchor="middle" font-size="12.5" fill="#9097ad">层数由模型设计决定</text>' +
-              '<text x="210" y="246" text-anchor="middle" font-size="12" fill="#8fb0ff">词向量从底层一路向上加工 ↑</text>';
-            // 右侧 4 层摩天大楼（从下往上 index 0..3）
-            var ys = [226, 166, 106, 46];
-            LAYERS.forEach(function (l, i) {
-              var y = ys[i], on = i === cur;
-              h += '<g class="tf-floor" data-l="' + i + '" style="cursor:pointer">' +
-                '<rect x="358" y="' + y + '" width="376" height="50" rx="11" fill="' + (on ? 'rgba(255,196,107,.18)' : '#161b2a') + '" stroke="' + (on ? l.c : 'rgba(255,255,255,.15)') + '" stroke-width="' + (on ? 2.5 : 1.2) + '"/>' +
-                '<rect x="366" y="' + (y + 10) + '" width="6" height="30" rx="3" fill="' + l.c + '"/>' +
-                '<text x="384" y="' + (y + 24) + '" font-size="15.5" font-weight="800" fill="' + (on ? '#fff' : '#dce0ee') + '">' + l.name + '</text>' +
-                '<text x="384" y="' + (y + 42) + '" font-size="12" fill="' + l.c + '">' + l.tag + '</text>' +
-                '<text x="720" y="' + (y + 30) + '" text-anchor="end" font-size="12" fill="' + (on ? '#ffc46b' : '#7b8399') + '">' + (on ? '◀ 当前查看' : '点击查看') + '</text></g>';
-            });
-            $(box, '.tf-crane-svg').innerHTML = h;
-            $(box, '.tf-desc').innerHTML = '<b style="color:' + it.c + '">' + it.name + '</b><br>' + it.desc;
-            $(box, '.tf-ex').textContent = it.ex;
-          }
-          box.addEventListener('click', function (e) {
-            var l = e.target.closest('.tf-floor'); if (l) { cur = +l.dataset.l; draw(); }
-          });
-          draw();
-        }
-      }
+        f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-next')){goSub(1);return;}if(b.dataset.change==='person')person=1-person;else if(b.dataset.change==='mood')mood=1-mood;else revealed=!revealed;draw();});draw();
+      }},
+      {label:'② 多头：同时从几个视角收集线索',onShow:function(){redrawHeads();},build:function(p,goSub){
+        var active=-1;
+        var f=put(p,'<div class="fig story-attn"><div class="fbtns"><button class="fbtn ghost" data-head="0">人物线索</button><button class="fbtn ghost" data-head="1">动作线索</button><button class="fbtn ghost" data-head="2">环境线索</button><button class="fbtn on" data-head="-1">一起看</button></div><svg viewBox="0 0 840 370" role="img" aria-label="他从人物动作环境三路收集线索，再合并更新表示"></svg><div class="fbtns"><span class="ftag ok">多路收集 → 合并信息 → 更新表示</span><button class="fbtn ghost" data-next>再加工一层会怎样？ →</button></div>'+note()+'</div>');
+        function draw(){var h=row(48), labels=['人物线索','动作线索','环境线索'], answers=[people[person],'走进',rooms[mood]+'的房间'];
+          [140,420,700].forEach(function(x,i){var on=active<0||active===i;h+='<g opacity="'+(on?1:.15)+'"><path d="M700 75 Q'+x+' 92 '+x+' 137" fill="none" stroke="'+colors[i]+'" stroke-width="3"/>'+box(x-112,140,224,96,colors[i])+text(x,173,labels[i],20,colors[i])+text(x,210,answers[i],25)+'<path d="M'+x+' 240 Q'+x+' 285 420 300" fill="none" stroke="'+colors[i]+'" stroke-width="4"/></g>';});
+          h+=box(265,300,310,58,'#3fe0a0')+text(420,336,'合并成「他」的新表示',23,'#3fe0a0');$(f,'svg').innerHTML=h;
+          f.querySelectorAll('[data-head]').forEach(function(b){b.classList.toggle('on',+b.dataset.head===active);b.setAttribute('aria-pressed',String(+b.dataset.head===active));});}
+        f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-next'))goSub(2);else if(b.hasAttribute('data-head')){active=+b.dataset.head;draw();}});redrawHeads=draw;draw();
+      }},
+      {label:'③ Transformer：收集，再加工，重复多层',build:function(p){
+        var layer=0;
+        var f=put(p,'<div class="fig story-attn"><div class="tf-story-head"><div><b>每一层，都接着上一层的数字继续加工</b><p class="fnote">仍然是每个词元一排表示；走完整个网络，才预测下一词。</p></div><img src="assets/L01-optimus-prime.jpg" alt="变形金刚擎天柱，仅作同名趣味联想" width="64" height="72"></div><svg viewBox="0 0 840 300" role="img" aria-label="每层由注意力和前馈计算组成，逐层更新词元表示"></svg><div class="fbtns"><button class="fbtn" data-layer>再加工一层</button><button class="fbtn ghost" data-reset>重来</button><a class="fbtn ghost" href="https://poloclub.github.io/transformer-explainer/" target="_blank" rel="noopener noreferrer">拓展：真实模型 ↗</a></div><p class="fnote">只画主干，省略残差与归一化；各层参数不同，无固定语义分工。配图：Hasbro，同名联想。</p></div>');
+        function draw(){var h=text(420,32,'第 '+(layer+1)+' 层 · 参数固定，表示继续变化',23,'#ffc46b');
+          h+=box(20,93,160,105,'#80a7ff')+text(100,123,'输入表示',20,'#80a7ff');
+          for(var r=0;r<3;r++)for(var c=0;c<6;c++)h+='<rect x="'+(55+c*16)+'" y="'+(139+r*14)+'" width="11" height="9" rx="2" fill="'+colors[(c*2+r+layer)%3]+'"/>';
+          h+=text(202,155,'→',28)+box(230,78,185,140,'#ffc46b')+text(322,116,'多头注意力',24,'#ffc46b')+text(322,154,'参考前文',20)+text(322,188,'收集线索',20);
+          h+=text(438,155,'→',28)+box(465,78,170,140,'#3fe0a0')+text(550,116,'前馈计算',24,'#3fe0a0')+text(550,154,'加工每个',20)+text(550,188,'位置的数字',20);
+          h+=text(658,155,'→',28)+box(680,93,140,105,'#80a7ff')+text(750,123,'新表示',20,'#80a7ff');
+          for(var rr=0;rr<3;rr++)for(var cc=0;cc<6;cc++)h+='<rect x="'+(704+cc*16)+'" y="'+(139+rr*14)+'" width="11" height="9" rx="2" fill="'+colors[(cc*2+rr+layer+1)%3]+'"/>';
+          h+='<path d="M750 215 L750 255 L100 255 L100 210" fill="none" stroke="#9097ad" stroke-width="2" stroke-dasharray="6 5"/>'+text(420,287,'交给下一层；最后一层之后 → 取句尾表示 → 预测下一词',19,'#9097ad');$(f,'svg').innerHTML=h;}
+        f.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;layer=b.hasAttribute('data-reset')?0:(layer+1)%4;draw();});draw();
+      }}
     ]);
   };
 
@@ -1995,13 +1959,13 @@
   /* 17 收束 */
   F[17] = function (w) {
     put(w, '<div class="fig"><div>' +
-      '<div class="kw-bar"><span class="flabel" style="margin:0 4px 0 0">本课 7 个通关关键词：</span>' +
-      '<span class="kw-pill">训练原料</span><span class="kw-pill">参数旋钮</span><span class="kw-pill">损失函数</span><span class="kw-pill">学习率 η</span><span class="kw-pill">Transformer</span><span class="kw-pill">温度 T</span><span class="kw-pill">模型蒸馏</span></div>' +
+      '<div class="kw-bar"><span class="flabel" style="margin:0 4px 0 0">今天带走三个答案：</span>' +
+      '<span class="kw-pill">怎样生成？</span><span class="kw-pill">怎样学会？</span><span class="kw-pill">为什么还会错？</span></div>' +
       '<div class="why3">' +
-      '<div class="fpanel"><b>理解原理，学会排错</b>知道幻觉、遗忘、温度和 token 各自对应的原因，就知道怎么调。</div>' +
-      '<div class="fpanel"><b>认清边界，合理分工</b>复杂创意用大模型，批量整理用小模型；事实信息亲自核查。</div>' +
-      '<div class="fpanel"><b>负责任地创作</b>不输入个人隐私，使用 AI 辅助时如实标注与说明。</div>' +
-      '</div><div class="nextup"><span>下节课 · 摄影基础</span>AI 只能拍出你说得出来的画面——下节课我们先把构图、光线与景别装进脑子里。</div></div></div>');
+      '<div class="fpanel"><b>生成：每轮接一块</b>参考已有文字，预测下一词元，接回句尾再继续。</div>' +
+      '<div class="fpanel"><b>训练：根据误差调参数</b>数据提供例子，预测后对答案，逐步更新参数。</div>' +
+      '<div class="fpanel"><b>会续写，不等于说得对</b>事实信息要核查；保护隐私，创作中如实说明 AI 使用。</div>' +
+      '</div><div class="nextup"><span>下节课 · 摄影基础</span>你来决定画面要表达什么。下节课，用构图、光线与景别讲故事。</div></div></div>');
   };
 
   window.L01FIGS = F;

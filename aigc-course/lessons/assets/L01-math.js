@@ -60,12 +60,12 @@
 .mtask.open .ans { display: block; } .mtask.open button { display: none; }
 /* 本轮涉及页面的 16:9 投屏适配：收紧留白，保留正文阅读字号。 */
 @media (min-width: 1000px) and (max-height: 800px) {
-  .ch-layer :is(#ch-5,#ch-6,#ch-7,#ch-13,#ch-14,#ch-15).slide.chapter { padding-top: 22px; padding-bottom: 84px; }
-  :is(#ch-5,#ch-6,#ch-7,#ch-13,#ch-14,#ch-15) .inner { gap: 12px; }
-  :is(#ch-5,#ch-6,#ch-7,#ch-13,#ch-14,#ch-15) .wmeta svg { width: 100px; height: 60px; }
-  :is(#ch-5,#ch-6,#ch-7,#ch-13,#ch-14,#ch-15) .h-l { font-size: 38px; }
+  .ch-layer :is(#ch-5,#ch-6,#ch-7,#ch-11,#ch-13,#ch-14,#ch-15).slide.chapter { padding-top: 22px; padding-bottom: 84px; }
+  :is(#ch-5,#ch-6,#ch-7,#ch-11,#ch-13,#ch-14,#ch-15) .inner { gap: 12px; }
+  :is(#ch-5,#ch-6,#ch-7,#ch-11,#ch-13,#ch-14,#ch-15) .wmeta svg { width: 100px; height: 60px; }
+  :is(#ch-5,#ch-6,#ch-7,#ch-11,#ch-13,#ch-14,#ch-15) .h-l { font-size: 38px; }
   #ch-6 .nn-svg { max-height: 240px; }
-  #ch-13 .fig svg { max-height: 280px; }
+  #ch-13 .fig svg, #ch-11 .story-attn svg { max-height: 280px; }
   #ch-13 .fpanel { padding: 14px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .wfloor.belt { animation: none; } }
