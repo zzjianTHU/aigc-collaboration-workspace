@@ -166,7 +166,7 @@
       <div class="brand-badge">G</div>
       <div>
         <h1>迷你模型训练工坊</h1>
-        <small>选语料 → 点训练 → 试写 → 提交到班级展厅</small>
+        <small>选语料 → 训练与试玩 → 保存结果 → 命名发布</small>
       </div>
     </div>
     <div class="top-right">
@@ -352,10 +352,10 @@
 
       <div class="pub-card">
         <div class="hd">
-          <span style="font:800 13px/1 var(--sans);color:var(--warm)">🚀 提交到班级展厅</span>
+          <span id="submit-stage-title" style="font:800 13px/1 var(--sans);color:var(--warm)">提交训练结果</span>
           <span id="dsh-pub-status" style="font-size:11.5px;color:var(--muted)">自动附带选中样本与 Loss</span>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+        <div id="publish-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
           <input class="inp" id="pub-name" placeholder="模型片名，如《午夜霓虹》">
           <input class="inp" id="pub-slogan" placeholder="一句话介绍">
         </div>
@@ -1036,7 +1036,7 @@
       if (!model || stepNo < 1 || !sample) { pubSt.textContent = '请先训练并生成样本，再提交。'; return; }
       if (qTask === 'T10_PUBLISH' && !$('pub-name').value.trim()) { pubSt.textContent = '请先给模型起个名字。'; return; }
       saveDraft();
-      var payload = { model_name: name, slogan: slogan, sample: sample, loss: $('loss-num') ? $('loss-num').textContent : '', lab: curLabKey };
+      var payload = { model_name: name, slogan: slogan, sample: sample, loss: $('loss-num') ? $('loss-num').textContent : '', lab: curLabKey, training_steps: stepNo, layers: nLayers, phase: qTask === 'T10_PUBLISH' ? 'publish' : 'train' };
       if (!window.DSH_BRIDGE || !window.DSH_BRIDGE.isOnline || !window.DSH_BRIDGE.isOnline()) {
         pubSt.textContent = '未连接课堂房间，请从学生端「打开配套工坊」进入后再提交';
         pubSt.style.color = '#ff8a98';
@@ -1088,7 +1088,16 @@
     } catch(e) { selectLab('movies');pubSt.textContent='未能恢复训练成果，请重新训练'; }
   }
   var publishing = new URLSearchParams(location.search).get('task')==='T10_PUBLISH';
-  pubBtn.textContent=publishing?'发布模型与样本到班级展厅':'提交训练结果到课堂';
+  pubBtn.textContent=publishing?'发布到班级展厅':'保存并提交训练结果';
+  $('submit-stage-title').textContent=publishing?'给刚才的模型办一场首映':'训练成果检查点';
+  $('publish-fields').style.display=publishing?'grid':'none';
+  if (!draft) pubSt.textContent=publishing?'没有找到本机训练成果，请先回训练任务完成训练。':'自动保存模型，附带步数、Loss 和选中样本';
+  if (publishing && draft && model) {
+    pubSt.textContent='已接上刚才的模型 · 挑样本、命名后发布';
+    setTimeout(function(){$('submit-stage-title').scrollIntoView({behavior:'smooth',block:'center'});},150);
+  }
+  window.addEventListener('pagehide',saveDraft);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)saveDraft();});
   ['btn-train','btn-step','btn-gen','btn-next-tok'].forEach(function(id){$(id).addEventListener('click',saveDraft);});
   ['pub-name','pub-slogan'].forEach(function(id){$(id).addEventListener('change',saveDraft);});
 })();

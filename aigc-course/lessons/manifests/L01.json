@@ -439,27 +439,29 @@
     },
     {
       "task_id": "T7_TRAIN_LM",
-      "title": "亲手训练我的迷你模型",
-      "desc": "打开微模型训练工坊，选择语料、训练、试玩，再提交训练结果。",
+      "title": "训练与试玩我的迷你模型",
+      "desc": "选语料 → 训练 → 生成样本。提交训练步数、Loss 与样本，稍后直接用这份模型发布。",
       "kind": "model_pack",
       "stage": 4,
       "url": "/lessons/L01-微模型训练工坊.html",
       "allow_resubmit": true,
       "auto_lock_prev": true,
       "board": "gallery",
-      "workshop_only": true
+      "workshop_only": true,
+      "display_kind": "训练实验"
     },
     {
       "task_id": "T10_PUBLISH",
-      "title": "发布我的迷你模型",
-      "desc": "打开微模型训练工坊，载入刚才的训练成果，为模型命名并提交作品。",
+      "title": "为刚才的模型命名并发布",
+      "desc": "继续刚才的训练成果，挑选样本、起名字、写一句介绍，发布到班级展厅。无需重新训练。",
       "kind": "model_pack",
       "stage": 5,
       "url": "/lessons/L01-微模型训练工坊.html",
       "allow_resubmit": true,
       "auto_lock_prev": false,
       "board": "gallery",
-      "workshop_only": true
+      "workshop_only": true,
+      "display_kind": "成果发布"
     }
   ]
 }
